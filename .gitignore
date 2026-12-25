@@ -1,0 +1,15 @@
+node_modules/
+.env*
+!.env.example
+.vercel/
+dist/
+*.log
+*.tmp
+*.mp4
+!public/assets/film/**/*.mp4
+*.private
+film/bron/
+film/controle/
+.DS_Store
+
+
