@@ -122,7 +122,7 @@
     text($('credits'),connected?credits(available):'Onbekend');
     for(const k of ['spent','budget','limit'])text($(k),credits(state[k]));
     const message=!connected?'Koppel je account via Higgsfield om een prijs op te vragen. Je bevestigt elke betaalde opname apart.':
-      !state.enabled?'Betaalde opnamen staan uit. Je kunt bestaande opdrachten en het beschikbare tegoed bekijken.':'';
+      !state.enabled?'Je kunt prijzen opvragen. Opnamen starten staat uit in Vercel.':'';
     show('mode',message);text($('mode'),message);
     document.querySelectorAll('[data-format]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.format===format)));
     let done=0;
@@ -147,14 +147,15 @@
       (current.status==='unknown'?'. Controleer deze opname bij Higgsfield. De reservering blijft staan om dubbele kosten te voorkomen.':
       current.status==='completed'&&!url?'. Haal de status op voor een downloadlink.':''));
     const missing=scene>1&&job(scene-1)?.status!=='completed';
-    const ready=connected&&state.enabled&&(!current||current.status==='failed');
+    const ready=connected&&(!current||current.status==='failed');
     show('order',ready&&!missing);show('wait',ready&&missing);
     text($('wait'),'Rond eerst scène '+number(scene-1)+' af in dit formaat. Gebruik daarna het laatste beeld van die video.');
     show('uploader',scene>1);show('startHint',scene===1);
     text($('startHint'),'De Brisket-foto in dit formaat is het eerste beeld.');
     text($('frameHint'),'JPEG of PNG tot 2,8 MB · '+formats[format]+' · scène '+number(scene-1));
   }
-  function resetFrame(){$('frame').value=''}
+  function resetFrame(){$('frame').value='';show('estimate',false)}
+  $('frame').onchange=()=>show('estimate',false);
   document.querySelectorAll('[data-format]').forEach(btn=>{
     btn.onclick=()=>{if(format!==btn.dataset.format&&!locked){format=btn.dataset.format;resetFrame();paint()}};
   });
@@ -213,20 +214,26 @@
     await api('refresh',{format,scene});await load();
   });
   $('quote').onclick=()=>perform('Kosten berekenen…',async()=>{
+    show('estimate',false);
     const data={scene,format};
     if(scene>1)data.frame=await frameURL();
     const result=await api('quote',data);
     const {quote,cost}=result;
     available=result.credits;paint();
-    if(typeof quote!=='string'||!quote||!Number.isFinite(cost)||cost<0||!Number.isFinite(available))
+    if(!Number.isFinite(cost)||cost<0||!Number.isFinite(available))
       throw Error('De prijsopgave is onvolledig. Er is geen opname gestart.');
+    const remaining=state.budget-state.spent;
+    const summary='Eén opname van 8 seconden in 1080p kost '+credits(cost)+'. Bij dezelfde prijs kosten zes scènes '+credits(cost*6)+' en beide films samen '+credits(cost*12)+'.';
+    text($('estimate'),summary+' Dit is een schatting zonder herkansingen. Resterend projectbudget is '+credits(remaining)+'.');
+    show('estimate',true);
+    if(!quote || !state.enabled)return;
     if(cost>available)throw Error('Onvoldoende tegoed. Deze opname kost '+credits(cost)+'.');
     confirm(formats[format]+' · '+number(scene)+' · '+scenes[scene-1][1],'Opname starten?',
-      credits(cost)+' van '+credits(available)+' beschikbaar.',
-      'Je geeft toestemming voor één opname van deze scène. Na de start kan de studio deze niet terugdraaien.',
-      'Start voor '+credits(cost),()=>perform('Opname starten…',async()=>{
+      summary+' Na deze opname blijft er '+credits(remaining-cost)+' van het projectbudget over.',
+      'Je geeft alleen akkoord voor deze scène. De prijsopgave is vijf minuten geldig. Een gestarte opname kun je niet terugdraaien.',
+      'Akkoord voor '+credits(cost),()=>perform('Opname starten…',async()=>{
         let response;
-        try{response=await api('start',{quote})}
+        try{response=await api('start',{quote,approvedCost:cost})}
         catch(e){
           try{await load()}catch{ /* Toon de oorspronkelijke fout. */ }
           throw Error(e.message+' Controleer de opdrachtstatus voor je opnieuw begint.');

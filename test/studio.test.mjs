@@ -82,7 +82,12 @@ test('Reject client tools, custom prompts, incorrect order and frame overrides',
   assert.equal((await call('generate_video')).code,400);
   assert.equal((await call('quote',{...selection,scene:2})).code,409);
   process.env.RIK_ENABLE_RENDER='false';
-  try{assert.equal((await call('quote',selection)).code,403);}finally{process.env.RIK_ENABLE_RENDER='true';}
+  try{
+    const estimate=await call('quote',selection);
+    assert.equal(estimate.cost,40);
+    assert.equal(estimate.quote,null);
+    assert.equal((await call('start',{quote:null})).code,403);
+  }finally{process.env.RIK_ENABLE_RENDER='true';}
   assert.equal(provider.submitted,0);
 });
 test('Single submission, refresh, next scene, frame validation and shared budget',async()=>{
@@ -92,7 +97,7 @@ test('Single submission, refresh, next scene, frame validation and shared budget
   assert.equal(ticket.cost,40);
   assert.equal(provider.latest.ratio,'16:9');
   assert.match(provider.latest.prompt,/brisket/i);
-  const a=await Promise.all([0,1].map(()=>call('start',{quote:ticket.quote})));
+  const a=await Promise.all([0,1].map(()=>call('start',{quote:ticket.quote,approvedCost:40})));
   assert.equal(a.filter(r=>r.status==='pending').length,1);
   assert.equal((await call('start',{quote:ticket.quote})).code,409);
   assert.equal((await call('quote',selection)).code,409);
@@ -101,7 +106,7 @@ test('Single submission, refresh, next scene, frame validation and shared budget
   assert.equal((await call('quote',{...next,frame:'data:image/png;base64,ZWVl'})).code,400);
   const bytes=await sharp({create:{width:640,height:360,channels:3,background:'black'}}).png().toBuffer();
   const q=await call('quote',{...next,frame:'data:image/png;base64,'+bytes.toString('base64')});
-  assert.equal((await call('start',{quote:q.quote})).code,200);
+  assert.equal((await call('start',{quote:q.quote,approvedCost:40})).code,200);
   assert.equal((await call('quote',{format:'mobiel',scene:1})).code,409);
   assert.equal(provider.latest.ratio,'9:16');
   assert.equal((await call('state')).spent,80);
@@ -118,7 +123,7 @@ test('Quote bound to session and account, price rise and per-job limit fail clos
   assert.equal((await call('start',{quote:q.quote})).code,409);
   q=await call('quote',selection);
   provider.cost=41;
-  assert.equal((await call('start',{quote:q.quote})).code,409);
+  assert.equal((await call('start',{quote:q.quote,approvedCost:40})).code,409);
   provider.cost=56; const blocked=await call('quote',selection); assert.equal(blocked.code,409); assert.match(blocked.error,/Prijsopgave: 56 credits/);
   assert.equal((await call('quote',selection)).code,409);
   assert.equal(provider.submitted,0);
@@ -128,7 +133,7 @@ test('Ambiguous start keeps its reservation and prevents duplicate charge',async
   await login();
   const {quote}=await call('quote',selection);
   provider.timeout=true;
-  const failure=await call('start',{quote});
+  const failure=await call('start',{quote,approvedCost:40});
   assert.equal(failure.code,502);
   assert.doesNotMatch(failure.error,/private data/);
   const state=await call('state');
@@ -136,5 +141,15 @@ test('Ambiguous start keeps its reservation and prevents duplicate charge',async
   assert.equal(state.jobs[0].status,'unknown');
   assert.equal((await call('quote',selection)).code,409);
   assert.equal(provider.submitted,1);
+});
+test('No paid start without approval of this exact price',async()=>{
+  const {call,login,provider}=fake();
+  await login();
+  for(const approvedCost of [undefined,0,39,41]){
+    const {quote}=await call('quote',selection);
+    assert.equal((await call('start',{quote,approvedCost})).code,409);
+  }
+  assert.equal(provider.submitted,0);
+  assert.equal((await call('state')).spent,0);
 });
 
