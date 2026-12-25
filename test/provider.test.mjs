@@ -65,7 +65,7 @@ test('one session, fixed film settings, exact quote, PUT without credentials and
   assert.deepEqual(calls.map(c => c.name), ['balance', 'media_upload', 'media_confirm',
     'estimate_video_cost', 'generate_video', 'jobs_wait'])
   assert.deepEqual(calls[3].arguments.params, {
-    model: 'seedance_2_0', count: 1, duration: 8, resolution: '1080p', mode: 'std',
+    model: 'seedance_2_0', count: 1, duration: 4, resolution: '1080p', mode: 'std',
     aspect_ratio: '16:9', prompt: input.prompt + ' Silent video. No audio, music or dialogue.',
     medias: [{ role: 'start_image', value: media }]
   })
@@ -116,6 +116,8 @@ test('reject invalid inputs, unquoted or modified generation and duplicate submi
   })
   assert.equal(calls.length, 2)
   assert.equal(calls[0].arguments.params.aspect_ratio, '9:16')
+  assert.equal(calls[0].arguments.params.duration,8)
+  assert.equal(calls[0].arguments.params.resolution,'720p')
   assert.deepEqual(calls[0].arguments, calls[1].arguments)
 })
 

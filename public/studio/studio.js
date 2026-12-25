@@ -111,6 +111,7 @@
     show('retry',false);show('session',active);show('logout',active);
     show('entrance',!active);show('login',state.configured&&!active);
     if(!active){
+      $('preview').removeAttribute('src');
       resetFrame();
       $('save').removeAttribute('href');
       text($('access'),state.configured?'':'De studio is nog niet ingericht. Laat de beheerder de afgeschermde toegang, opslag en Higgsfield-koppeling in de serveromgeving instellen. Tot die tijd toont de winkel de productfoto’s en worden er geen credits gebruikt.');
@@ -142,6 +143,10 @@
     show('job',current);show('refresh',current?.jobId&&connected);
     const url=current?.status==='completed' && https(current.url);
     show('save',url);
+    const preview=$('preview');
+    show('preview',url);
+    if(url && preview.getAttribute('src')!==url)preview.src=url;
+    if(!url)preview.removeAttribute('src');
     if(url)$('save').href=url;else $('save').removeAttribute('href');
     if(current)text($('jobText'),(status[current.status]||status.unknown)+' · '+credits(current.cost)+
       (current.status==='unknown'?'. Controleer deze opname bij Higgsfield. De reservering blijft staan om dubbele kosten te voorkomen.':
@@ -240,7 +245,7 @@
     if(!Number.isFinite(cost)||cost<0||!Number.isFinite(available))
       throw Error('De prijsopgave is onvolledig. Er is geen opname gestart.');
     const remaining=state.budget-state.spent;
-    const summary='Eén opname van 8 seconden in 1080p kost '+credits(cost)+'. Bij dezelfde prijs kosten zes scènes '+credits(cost*6)+' en beide films samen '+credits(cost*12)+'.';
+    const summary='Seedance 2.0 · '+(format==='desktop'?'4 seconden in 1080p':'8 seconden in 720p')+' kost '+credits(cost)+'. Bij dezelfde prijs kosten zes scènes in dit formaat '+credits(cost*6)+'.';
     text($('estimate'),summary+' Dit is een schatting zonder herkansingen. Resterend projectbudget is '+credits(remaining)+'.');
     show('estimate',true);
     if(!quote || !state.enabled)return;
