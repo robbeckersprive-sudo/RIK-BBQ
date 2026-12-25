@@ -182,7 +182,8 @@
 
   function open(next='cart',focusSelector='',same=false) {
     const panels = {cart:basketScreen,delivery:deliveryScreen,heating:heatingScreen,checkout:checkoutScreen,review:reviewScreen}
-    if (!drawer.open) lastFocus=document.activeElement
+    if (!drawer.open) lastFocus=document.activeElement?.closest('.toast') ?
+      document.querySelector('.cartOpen') : document.activeElement
     if (!Object.hasOwn(panels,next)) next='cart'
     if (next==='review'&&(!details.guest||!details.postcode||!details.town)) next='checkout'
     if (['review','checkout'].includes(next)&&!count()) next='cart'
@@ -193,6 +194,7 @@
     drawer.querySelector('.vo-main').scrollTop=pos
     const focus=focusSelector && drawer.querySelector(focusSelector)
     ;(focus || drawer.querySelector('#vo-title')).focus({preventScroll:true})
+    if (focus) focus.scrollIntoView({block:'nearest'})
     signal(view)
   }
 
@@ -200,6 +202,13 @@
     const form=drawer.querySelector('#vo-address')
     if (form) details=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
   }
+  const validCode = value => /^[1-9][0-9]{3}[A-Z]{2}$/.test(value.toUpperCase().replace(/\s/g,''))
+  drawer.addEventListener('input', ({target}) => {
+    if (!target.matches('#vo-address input[aria-invalid=true]')) return
+    if (target.name==='postcode' ? !validCode(target.value) : !target.value.trim()) return
+    target.setAttribute('aria-invalid','false')
+    drawer.querySelector('#vo-'+target.name+'-error').textContent=''
+  })
   drawer.addEventListener('submit', event => {
     event.preventDefault()
     if (event.target.id!=='vo-address') return
@@ -207,7 +216,7 @@
     const code=details.postcode.toUpperCase().replace(/\s/g,'')
     const invalid={
       guest: !details.guest && 'Vul je naam in.',
-      postcode: !/^[1-9][0-9]{3}[A-Z]{2}$/.test(code) && 'Gebruik vier cijfers en twee letters, zoals 1234 AB.',
+      postcode: !validCode(code) && 'Gebruik vier cijfers en twee letters, zoals 1234 AB.',
       town: !details.town && 'Vul je woonplaats in.'
     }
     let focus
@@ -266,8 +275,11 @@
     if (cmd==='copy') return void copyDraft()
     if (['plus','minus','trash'].includes(cmd)) {
       const next=cmd==='trash' ? 0 : quantities[id]+(cmd==='plus'?1:-1)
+      const ids=Object.keys(quantities), index=ids.indexOf(id)
+      const neighbor=ids[index+1] || ids[index-1]
       if (set(id,next)) {
-        const focus=next ? `[data-id="${id}"][data-vo="${next>=product(id).stock?'minus':cmd}"]` : '.vo-more'
+        const focus=next ? `[data-id="${id}"][data-vo="${next>=product(id).stock?'minus':cmd}"]` :
+          neighbor ? `[data-id="${neighbor}"][data-vo="${cmd}"]` : '.vo-primary'
         open('cart',focus,true)
       }
       return

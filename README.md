@@ -10,6 +10,12 @@ De winkel combineert tien gerechten, een scrollverhaal in zes hoofdstukken en ee
 
 `public/frames.js` leest de bestaande MP4 tijdens het laden en decodeert op geschikte apparaten alleen de benodigde beeldgroepen met WebCodecs. Bij onvoldoende ondersteuning, een gemelde trage verbinding of afwijkende videobestanden neemt de gewone videospeler het over. De snelle speler is afgestemd op het uitvoerformaat van `film/stitch.cjs` met 24 beelden per seconde, één stil H.264-videospoor zonder B-frames en elke vijf beelden een sleutelbeeld. Bewaar bij een nieuwe montage de bijpassende tijdstippen in `public/films.js`.
 
+## Winkel controleren
+
+Start de website met `npm start`. Met Playwright voor Python en Chromium geïnstalleerd draait `python scripts/qa-storefront.py` de browsercontrole op acht schermformaten. Geef eventueel de basis-URL als eerste argument en een map voor schermafbeeldingen als tweede argument mee. De controle gebruikt nieuwe browserprofielen en leest de samengestelde e-mail zonder deze te versturen.
+
+De controle dekt onder meer schermrotatie tijdens het scrollen, de overgang naar de BBQ-box, focus na een verwijdering, aantallen, bedragen, veldcontroles en de terugknop. Pas de verwachte bedragen en ontvanger in de controle aan bij prijswijzigingen of een nieuwe bestelkoppeling.
+
 ## Studio activeren op Vercel
 
 De repository bevat de build en routes in `vercel.json`. Gebruik de projectroot met framework **Other**. De website en de bestelmail werken ook zonder studio-instellingen.

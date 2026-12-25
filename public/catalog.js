@@ -9,7 +9,7 @@
     ['tomahawk','Tomahawk',5495,1000,'Een indrukwekkend stuk ribeye aan het lange bot. Om aan tafel in plakken te snijden en samen te delen.', 'corn'],
     ['mac','Mac & Cheese',695,200,'Macaroni in een romige kaassaus met een goudbruine bovenkant.'],
     ['mash','Mashed Potatoes',495,200,'Zijdezachte aardappelpuree met boter. Lekker met het braadvocht van de brisket.'],
-    ['corn','Corn',450,180,'Gegrilde maïs met donkere grillstrepen en een zoete, frisse beet.'],
+    ['corn','Gegrilde maïs',450,180,'Zoete maïs met donkere grillstrepen en een frisse beet.'],
     ['beans','Baked Beans',550,200,'Zacht gegaarde bonen in een volle, lichtzoete BBQ-saus.']
   ];
   const products=menu.map(([id,name,price,weight,description,pair])=>({

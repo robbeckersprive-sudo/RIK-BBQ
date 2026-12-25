@@ -4,7 +4,7 @@ window.createIdentity = function(node) {
   const label = node.parentElement;
   const product = document.querySelector('#product');
   let intro=true, routeMenu=false, navOpen=false, productMark, drawerMark, headline;
-  let previous='', lastT=-1, compact=0, productId='brisket', lastView='';
+  let previous='', lastT=-1, lastMotion=0, compact=0, productId='brisket', lastView='';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const base = new Mark(node, {onFrame:({compact:p,state,progress})=>{
     const mode = p>.985 ? 'small' : p<.018 && (state!=='open'||progress>.68) ? 'full' : 'morph';
@@ -14,12 +14,17 @@ window.createIdentity = function(node) {
 
   // Houd de berekening synchroon met de gedempte spelerpositie, ook achteruit.
   // Een kort productaccent mag doorlopen terwijl de naam nog inschuift.
-  function track(t,id,final){
-    if (routeMenu || navOpen || (lastT===t && previous===id)) return;
+  function track(t,id,final,motion){
+    if (routeMenu || navOpen || (lastT===t && lastMotion===motion && previous===id)) return;
     lastT=t;
+    lastMotion=motion;
     productId=id;
     const x=Math.min(1,Math.max(0,(t-.03)/.80));
-    compact=x*x*(3-2*x)*(1-final);
+    // Bij afremmen eindigt de transformatie op een leesbaar woordmerk of r.
+    // Deze menging gebruikt de bestaande uitloop van de film, ook in achteruit.
+    const scrollForm=x*x*(3-2*x)*(1-final);
+    const restingForm=id==='brisket'||final>=.5?0:1;
+    compact=restingForm+(scrollForm-restingForm)*motion;
     const changed=id!==previous;
     if(changed){
       headline?.destroy();

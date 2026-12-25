@@ -35,7 +35,7 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
   let frame=0, stop=-1, height=0, width=0, loaded=false, penDown=false;
   let position=0, lead=0, lastTime=0, energy=0, targetChapter=null;
   const intro=copy.innerHTML;
-  let pictureCache='';
+  let pictureCache='', coalVisible=false;
   function init() {
     el.hidden=false;
     q('.stops').innerHTML=chapters.map(k=>'<button class="stop" aria-label="Naar '+k.product.name+'" data-jump="'+k.idx+'"><span>'+k.product.name+'</span></button>').join('');
@@ -88,12 +88,14 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
   }
   function measure(){
     if(el.hidden) return;
+    const jumpTo=targetChapter;
     cancel();
     const prev=height, at=prev?scrollY/prev:0;
     height=stage.offsetHeight;
     width=innerWidth;
     el.style.height=Math.round(height*(end+1))+'px';
-    if(prev&&prev!==height&&at>0&&at<=end+.001)scrollTo(0,at*height);
+    if(jumpTo!==null)scrollTo({top:keyframes[jumpTo].at*height,behavior:'instant'});
+    else if(prev&&prev!==height&&at>0&&at<=end+.001)scrollTo(0,at*height);
     position=lead=Math.min(end,Math.max(0,scrollY/height));
     paint(position);
   }
@@ -285,7 +287,9 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
     const dt=lastTime?Math.max(1,Math.min(50,now-lastTime)):16.67;
     lastTime=now;
     if(raw>end+1){
-      cancel();position=lead=end;
+      cancel();
+      // Ook na een directe sprong naar de FAQ hoort het hele woordmerk in de balk.
+      if(position!==end){position=lead=end;paint(end)}
       return;
     }
     const prev=position;
@@ -328,10 +332,15 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
     const final=lite?Number(t>=7.4):mix(clamp((t-7.15)/.55));
     const strength=lite?0:4*s*(1-s);
     // Laat bij stilstand de bestelknop ook midden in een overgang terugkomen.
-    const travel=strength*mix(clamp(energy*4));
-    brand.track(t,active.id,final);
+    const motion=lite?0:mix(clamp(energy*4));
+    const travel=strength*motion;
+    brand.track(t,active.id,final,motion);
     const shift=(s<.5?s:s-1)*travel;
-    const visible=(1-mix(clamp((travel-.08)/.83)))*(1-final);
+    // Wissel de twee teksten en hun klikgebieden tegelijk, ook halverwege
+    // een teruggaande beweging. Laat een stilgezette scène altijd leesbaar.
+    const atBox=final>=.5;
+    const handoff=1-4*final*(1-final)*motion;
+    const visible=atBox?0:(1-mix(clamp((travel-.08)/.83)))*handoff;
     copy.style.transform='translate3d('+(-shift*25)+'%,'+(-shift*32)+'px,0)';
     hotspot.style.transform='translate3d('+(shift*36)+'px,'+(shift*16)+'px,0)';
     copy.style.opacity=hotspot.style.opacity=visible.toFixed(3);
@@ -341,15 +350,21 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
       const u=i===9?(t-7.49)/.49:pct;
       lift=portraitLift[i]+(portraitLift[i+1]-portraitLift[i])*mix(clamp(u));
     }
+    // Alleen de verticale montage gaat even door het donker bij het openen van de doos.
+    const coal=playing&&portrait.matches&&!lite ? mix(clamp(1-Math.abs(t-7.475)/.135)) : 0;
+    if(coal||coalVisible){
+      embers.style.setProperty('--coal',coal.toFixed(3));
+      coalVisible=coal>0;
+    }
     if(playing){
       const zoom=1+(.034*strength+.012*energy)*(1-final);
       images.style.transform='translate3d(0,'+(-100*lift).toFixed(3)+'%,0) scale('+zoom.toFixed(4)+')';
     }else images.style.transform='';
-    if(final||finish.style.visibility==='visible'){
-      finish.style.visibility=final?'visible':'hidden';
-      finish.style.setProperty('--reveal',final);
+    if(atBox||finish.style.visibility==='visible'){
+      finish.style.visibility=atBox?'visible':'hidden';
+      finish.style.setProperty('--reveal',atBox?handoff:0);
       finish.style.setProperty('--packed',mix(clamp((t-7.69)/.27)));
-      if(finish.inert!==(final<.72))finish.inert=final<.72;
+      if(finish.inert!==(!atBox||handoff<.25))finish.inert=!atBox||handoff<.25;
     }
     const opacity=mix(clamp((travel-.48)/.52));
     if(opacity){
