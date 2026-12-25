@@ -87,6 +87,17 @@ test('one session, fixed film settings, exact quote, PUT without credentials and
   assert.equal(requests.at(-1).init.method, 'DELETE')
 })
 
+test('comparison only estimates prices and cannot authorize a render', async t => {
+  const { calls } = mock(t, { estimate_video_cost: quote })
+  await withProvider(fake, async provider => {
+    const rows = await provider.compare(input)
+    assert.equal(rows.length,9)
+    assert.equal(rows[0].credits,45.875)
+    await assert.rejects(provider.generate(input),fail)
+  })
+  assert.equal(calls.length,9)
+  assert.ok(calls.every(c=>c.name==='estimate_video_cost'))
+})
 test('reject invalid inputs, unquoted or modified generation and duplicate submission', async t => {
   const { calls } = mock(t, { estimate_video_cost: { cost: quote.cost }, generate_video: generation })
   const portrait = { ...input, ratio: '9:16' }

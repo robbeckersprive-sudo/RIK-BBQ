@@ -154,8 +154,9 @@
     text($('startHint'),'De Brisket-foto in dit formaat is het eerste beeld.');
     text($('frameHint'),'JPEG of PNG tot 2,8 MB · '+formats[format]+' · scène '+number(scene-1));
   }
-  function resetFrame(){$('frame').value='';show('estimate',false)}
-  $('frame').onchange=()=>show('estimate',false);
+  function clearPrices(){show('estimate',false);show('prices',false);warn()}
+  function resetFrame(){$('frame').value='';clearPrices()}
+  $('frame').onchange=clearPrices;
   document.querySelectorAll('[data-format]').forEach(btn=>{
     btn.onclick=()=>{if(format!==btn.dataset.format&&!locked){format=btn.dataset.format;resetFrame();paint()}};
   });
@@ -212,6 +213,22 @@
   });
   $('refresh').onclick=()=>perform('Status ophalen…',async()=>{
     await api('refresh',{format,scene});await load();
+  });
+  $('compare').onclick=()=>perform('Prijzen vergelijken…',async()=>{
+    clearPrices();
+    const data={scene,format};
+    if(scene>1)data.frame=await frameURL();
+    const result=await api('compare',data);
+    available=result.credits;paint();
+    const box=$('prices');
+    box.replaceChildren();
+    node('p',box,'Seedance 2.0 · '+formats[format]+' · alleen prijsindicaties');
+    for(const row of result.rows){
+      const name=(row.mode==='fast'?'Fast ':'')+row.resolution+' · '+row.duration+' s';
+      node('small',box,name+' — '+(row.credits===null?'geen prijs':credits(row.credits)+' per scène · '+credits(row.credits*6)+' voor zes'));
+    }
+    node('p',box,'Bij gelijke prijs per scène, zonder herkansingen. De opname-instellingen blijven ongewijzigd.');
+    show('prices',true);
   });
   $('quote').onclick=()=>perform('Kosten berekenen…',async()=>{
     show('estimate',false);
