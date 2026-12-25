@@ -85,8 +85,10 @@
   const header=$('#topnav'),shop=$('#bestellen'),mobileBox=$('.mobileBox');
   function dock(){
     const rect=shop.getBoundingClientRect();
-    header.classList.toggle('docked',menuMode||rect.top<header.offsetHeight);
-    mobileBox.hidden=!(order.count()&&rect.top<innerHeight*.6&&rect.bottom>innerHeight*.58&&$('.boxPreview').getBoundingClientRect().top>innerHeight*.52);
+    const docked=menuMode||rect.top<header.offsetHeight;
+    const hide=!(rect.top<innerHeight*.6&&rect.bottom>innerHeight*.58&&order.count()&&$('.boxPreview').getBoundingClientRect().top>innerHeight*.52);
+    header.classList.toggle('docked',docked);
+    if(mobileBox.hidden!==hide)mobileBox.hidden=hide;
   }
   function navToggle(open){
     document.body.classList.toggle('navOpen',open);

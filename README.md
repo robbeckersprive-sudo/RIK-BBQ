@@ -4,6 +4,12 @@
 
 De demo combineert tien gerechten, een scrollverhaal in zes hoofdstukken en een bestelroute met testbetaling. De winkel kiest één doorlopende film voor de schermverhouding. Bij verminderde beweging, databesparing of een videofout blijven de gerechten via productfoto’s bereikbaar. De filmstudio hoort bij dezelfde Vercel-app. Winkelbezoekers kunnen geen renders starten.
 
+## Scrollspeler
+
+`public/story.js` houdt de ingebouwde browserbediening intact. De camerabeweging, productinformatie en voortgang volgen dezelfde gedempte scrollpositie. Op aanraakschermen is de uitlooptijd korter.
+
+`public/frames.js` leest de bestaande MP4 tijdens het laden en decodeert op geschikte apparaten alleen de benodigde beeldgroepen met WebCodecs. Bij onvoldoende ondersteuning, een gemelde trage verbinding of afwijkende videobestanden neemt de gewone videospeler het over. De snelle speler is afgestemd op het uitvoerformaat van `film/stitch.cjs` met 24 beelden per seconde, één stil H.264-videospoor zonder B-frames en elke vijf beelden een sleutelbeeld. Bewaar bij een nieuwe montage de bijpassende tijdstippen in `public/films.js`.
+
 ## Studio activeren op Vercel
 
 De repository bevat de build en routes in `vercel.json`. Gebruik de projectroot met framework **Other**. De website en de testkassa werken ook zonder studio-instellingen.
