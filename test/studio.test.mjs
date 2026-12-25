@@ -119,7 +119,7 @@ test('Quote bound to session and account, price rise and per-job limit fail clos
   q=await call('quote',selection);
   provider.cost=41;
   assert.equal((await call('start',{quote:q.quote})).code,409);
-  provider.cost=56;
+  provider.cost=56; const blocked=await call('quote',selection); assert.equal(blocked.code,409); assert.match(blocked.error,/Prijsopgave: 56 credits/);
   assert.equal((await call('quote',selection)).code,409);
   assert.equal(provider.submitted,0);
 });
