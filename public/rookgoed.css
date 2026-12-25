@@ -1,6 +1,17 @@
 /* rookgoed. | Typografie en kleur */
 :root{--ink:#151310;--orange:#ff542e;--cream:#fff1db;--paper:#fff1db;--display:DM,Arial,sans-serif;--body:DM,Arial,sans-serif;--r:12px;--hdr:clamp(86px,11svh,117px);--edge:clamp(24px,5.25vw,124px)}
 body{background:var(--ink)}h1,h2,h3,.stamp{font-family:var(--body);font-weight:820;text-transform:none;letter-spacing:-.05em;line-height:1}
+/* Toon de juiste route zodra de kaart is opgebouwd. Wacht niet op de film. */
+body.booting :is(#topnav,main,footer,.skip){display:none}
+.opening{min-height:100svh;display:grid;place-items:center;align-content:center;gap:22px;padding:24px;text-align:center}
+.opening img{filter:drop-shadow(0 0 24px #ff542e88)}
+.opening a{color:#ff8964;text-decoration:underline;text-underline-offset:4px}
+@media(scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .opening img{animation:glow 1.15s ease-in-out infinite alternate}
+  .opening p{animation:loadingHelp 6s step-end}
+  @keyframes glow{from{scale:.85;opacity:.68}to{scale:1;opacity:1}}
+  @keyframes loadingHelp{from{visibility:hidden}to{visibility:visible}}
+}
 .ember-end{display:inline-block;width:.18em;height:.18em;margin-left:.05em;background:url(assets/kooltje.svg) center/contain no-repeat;vertical-align:baseline}
 .btn{border-radius:12px;letter-spacing:-.02em;color:var(--ink);font-weight:790}
 .btn:hover,.spotAdd:hover{background:#ff754e;color:var(--ink)}

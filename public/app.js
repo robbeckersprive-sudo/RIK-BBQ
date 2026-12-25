@@ -175,7 +175,10 @@
     }
   });
   const startMenu=location.pathname.endsWith('/bestellen')||location.hash==='#bestellen';
-  renderMenu();route(startMenu);renderBox();
+  renderMenu();
+  document.body.classList.remove('booting');
+  $('.opening')?.remove();
+  route(startMenu);renderBox();
   history.replaceState({menu:startMenu,y:0},'',location.href);
   if(!startMenu&&location.hash){
     const target=document.getElementById(location.hash.slice(1));

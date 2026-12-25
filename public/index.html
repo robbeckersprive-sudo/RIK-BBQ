@@ -30,7 +30,12 @@
   <script defer src="story.js"></script>
   <script defer src="app.js"></script>
 </head>
-<body>
+<body class="booting">
+  <div class="opening" role="status">
+    <img src="assets/kooltje.svg" alt="rookgoed. wordt geladen" width="56" height="56">
+    <p>Duurt het laden te lang? <a href="./">Probeer opnieuw</a> of <a href="mailto:robbeckers.prive@gmail.com">mail de keuken</a>.</p>
+    <noscript>Schakel JavaScript in om de gerechten te bekijken en je box samen te stellen.</noscript>
+  </div>
   <a class="skip" href="#bestellen" data-menu>Sla het verhaal over</a>
   <header id="topnav">
     <a class="brand" data-home href="./" aria-label="rookgoed. Naar het begin"><span id="brandMark"><img src="assets/rookgoed-room.svg" alt="rookgoed."></span><small>Low &amp; slow BBQ aan huis</small></a>
@@ -203,6 +208,5 @@
   <button class="mobileBox btn" data-panel="cart" hidden></button>
   <div class="toast" role="status"></div>
   <dialog id="product" aria-label="Productdetails"></dialog>
-  <noscript>Schakel JavaScript in om de gerechten te bekijken en je box samen te stellen.</noscript>
 </body>
 </html>
