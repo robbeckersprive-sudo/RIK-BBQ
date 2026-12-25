@@ -103,35 +103,10 @@ function publish() {
   const record=join(check,'bronnen.json');
   const unchanged = () => fs.existsSync(record) && read(record)===JSON.stringify(snapshot());
   if(!unchanged()) fail('Voer eerst de controle uit op de huidige twaalf bronbestanden.');
-  const manifest=join(site,'films.js');
-  if(!fs.existsSync(manifest) || !fs.existsSync(join(site,'index.html'))) fail('De map ../public met films.js en index.html ontbreekt.');
-  const version='reeks-'+Date.now();
-  const rel='assets/film/'+version+'/';
-  const dest=join(site,rel);
-  mkdir(dest);
-  const table=numbers.map(()=>({}));
-  for (const [f,n] of sources) {
-    const mobile=f==='mobiel', type=mobile?'Mobile':'';
-    const filename=n+(mobile?'-m':'');
-    const video=join(dest,filename+'.mp4'), poster=join(dest,filename+'.webp');
-    const filter=mobile?'scale=720:1280:flags=lanczos,setsar=1':'crop=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1';
-    const gop=mobile?'4':'8';
-    ff(...input(source(f,n)),'-map','0:v:0','-an','-sn','-dn','-map_metadata','-1','-map_chapters','-1',
-       '-vf',filter,'-c:v','libx264','-preset','medium','-crf',mobile?'23':'20','-pix_fmt','yuv420p',
-       '-g',gop,'-keyint_min',gop,'-sc_threshold','0','-movflags','+faststart',video);
-    inspect(video,f);
-    ff(...input(video),'-frames:v','1','-c:v','libwebp','-quality','92',poster);
-    table[Number(n)-1]['clip'+type]=rel+filename+'.mp4';
-    table[Number(n)-1]['still'+type]=rel+filename+'.webp';
-    console.log('Gereed '+filename);
-  }
-  if(!unchanged()) fail('Bronnen gewijzigd. De bestaande filmselectie blijft actief.');
-  const backup=join(check,version+'-vorige-films.js');
-  fs.copyFileSync(manifest,backup,fs.constants.COPYFILE_EXCL);
-  const temp=join(site,version+'.tmp');
-  save(temp,'window.VP_FILMS = '+JSON.stringify(table,null,2)+';\n');
-  fs.renameSync(temp,manifest);
-  console.log('Lokaal actief. Vorige filmselectie bewaard in '+backup);
+  const args=[join(root,'stitch.cjs')];
+  if(fs.existsSync(join(root,'plan.json')))args.push('--plan',join(root,'plan.json'));
+  const result=spawnSync(process.execPath,args,{stdio:'inherit',windowsHide:true});
+  if(result.status!==0)fail('De montage is niet voltooid.');
 }
 try {
   const [cmd,arg,num]=process.argv.slice(2);
