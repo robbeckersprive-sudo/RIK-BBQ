@@ -21,7 +21,7 @@ svg{display:block;flex-shrink:0}
 .skip:focus{transform:none}
 .worn{-webkit-mask-image:var(--inkmask);mask-image:var(--inkmask);mask-size:350px 230px}
 #topnav{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 var(--edge);height:var(--hdr);background:linear-gradient(to bottom,#0b090890,transparent);transition:background-color .2s,box-shadow .3s}
-#topnav.docked,body.navOpen #topnav{background-color:#12100e;box-shadow:0 4px 20px #0001}
+#topnav.docked{background-color:#12100e;box-shadow:0 4px 20px #0001}
 .brand{font-family:var(--display);font-size:clamp(28px,2.1vw,39px);letter-spacing:.015em;display:inline-flex;align-items:center;gap:8px;line-height:1;color:#fff4df}
 .brand img{width:1.1em;transform:translateY(-.05em)}
 #nav{display:flex;align-items:center;gap:clamp(30px,3vw,60px);font-size:15px;font-weight:600;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
@@ -206,8 +206,7 @@ footer .btn{width:max-content;margin-top:36px}
 :root{--edge:4.4vw;--hdr:80px}#nav{gap:22px;font-size:14px}.kicker{font-size:14px}.hotspot{right:7%}.stops{gap:10px}.stop{width:54px}.market{gap:30px;grid-template-columns:1.5fr 1fr}.dishPrice{flex-wrap:wrap}.dishPrice span{font-size:16px}#dishes{gap:32px 16px}.boxPreview{padding:17px}.plusBtn{padding-inline:10px}
 }
 @media(max-width:960px){
-#nav{display:none;transform:none;top:100%;left:0;right:0;background:#12100e;padding:15px var(--edge) 32px;position:absolute;font-size:20px}
-.navOpen #nav{display:flex;flex-direction:column;align-items:stretch;gap:15px}
+#nav{display:none}
 #nav button{text-align:left}
 .menuToggle{display:flex;justify-content:center;width:40px;height:44px;font-size:21px}
 .topTools{gap:14px}

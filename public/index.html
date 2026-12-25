@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="tasting.css">
   <link rel="stylesheet" href="feast.css">
   <link rel="stylesheet" href="serve.css">
+  <link rel="stylesheet" href="navigation.css">
   <script defer src="rookgoed.js"></script>
   <script defer src="identity.js"></script>
   <script defer src="icons.js"></script>
@@ -37,6 +38,7 @@
   <script defer src="bundles.js"></script>
   <script defer src="feast.js"></script>
   <script defer src="serve.js"></script>
+  <script defer src="navigation.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body class="booting">
@@ -49,14 +51,27 @@
   <header id="topnav">
     <a class="brand" data-home href="./" aria-label="rookgoed. Naar het begin"><span id="brandMark"><img src="assets/rookgoed-room.svg" alt="rookgoed."></span><small>Low &amp; slow BBQ aan huis</small></a>
     <nav id="nav" aria-label="Hoofdnavigatie">
-      <a href="#bestellen" data-menu>Menu</a>
-      <a href="#zo-werkt-het">Zo werkt het</a>
-      <button data-panel="delivery">Bezorging</button>
-      <a href="#vragen">Veelgestelde vragen</a>
+      <div class="navSheet">
+        <div class="navRoutes">
+          <a href="#bestellen" data-menu><small aria-hidden="true">01</small><span>Menu</span><i data-icon="arrow-up-right"></i></a>
+          <a href="#zo-werkt-het"><small aria-hidden="true">02</small><span>Zo werkt het</span><i data-icon="arrow-up-right"></i></a>
+          <button data-panel="delivery"><small aria-hidden="true">03</small><span>Bezorging</span><i data-icon="arrow-up-right"></i></button>
+          <a href="#vragen"><small aria-hidden="true">04</small><span>Veelgestelde vragen</span><i data-icon="arrow-up-right"></i></a>
+        </div>
+        <button type="button" class="navDish" data-detail="brisket">
+          <img alt="" decoding="async">
+          <span class="navCaption">
+            <small>Uit de smoker</small>
+            <strong><span>Brisket</span><i class="ember-end" aria-hidden="true"></i></strong>
+            <span class="navPortion"></span>
+          </span>
+          <span class="navAction"><i data-icon="arrow-right"></i></span>
+        </button>
+      </div>
     </nav>
     <div class="topTools">
       <button class="cartOpen" aria-label="Mijn box" data-panel="cart"><i data-icon="shopping-bag"></i><strong>Mijn box</strong> <span id="counter">0</span></button>
-      <button aria-controls="nav" aria-expanded="false" class="menuToggle" aria-label="Navigatie openen"><i data-icon="menu-2"></i></button>
+      <button aria-controls="nav" aria-expanded="false" class="menuToggle" aria-label="Navigatie openen"><span aria-hidden="true"></span></button>
     </div>
   </header>
   <main>

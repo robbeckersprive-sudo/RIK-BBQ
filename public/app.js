@@ -96,22 +96,27 @@
     if(mobileBox.hidden!==hide)mobileBox.hidden=hide;
   }
   const narrow=matchMedia('(max-width:960px)');
-  function navToggle(open){
-    if(open===document.body.classList.contains('navOpen'))return;
-    const y=scrollY;
-    document.body.classList.toggle('navOpen',open);
-    brand.menu(open);
-    const m=$('.menuToggle');m.setAttribute('aria-expanded',String(open));
-    m.setAttribute('aria-label',open?'Navigatie sluiten':'Navigatie openen');m.innerHTML=icon(open?'x':'menu-2');
-    for(const n of $$('main,footer,.skip,.mobileBox,.toast'))n.inert=open;
-    if(open){
-      tasting.dismiss();
-      $('#nav a').focus({preventScroll:true});
-    }else if(narrow.matches&&$('#nav').contains(document.activeElement))m.focus({preventScroll:true});
-    // Firefox kan bij het sluiten van het vaste menu de pagina naar boven zetten.
-    if(scrollY!==y)scrollTo({top:y,behavior:'instant'});
+  function section(node,covered=false){
+    if(node.tagName==='DETAILS')node.open=true;
+    const heading=node.querySelector('h2,summary')||node;
+    if(heading.tagName!=='SUMMARY')heading.tabIndex=-1;
+    const top=Math.max(0,scrollY+node.getBoundingClientRect().top-header.offsetHeight);
+    scrollTo({top,behavior:covered||reduced.matches||scrollY<shop.offsetTop?'instant':'smooth'});
+    return heading;
   }
-  narrow.addEventListener('change',()=>navToggle(false));
+  // Onder het dichte menu staat de bestemming al klaar. Dialoogvensters
+  // mogen pas na het terugvouwen boven de pagina verschijnen.
+  const navigation=createNavigation({narrow,reduced,brand,tasting,prepare(a){
+    const d=a.dataset;
+    if(d.panel)return ()=>order.open(d.panel);
+    if(d.detail)return ()=>openProduct(d.detail);
+    let target;
+    if('menu' in d){goMenu();target=$('#shop-title')}
+    else if('home' in d){navigate(false);target=$('.brand')}
+    else if(a.hash&&$(a.hash))target=section($(a.hash),true);
+    dock();
+    return ()=>target?.focus({preventScroll:true});
+  }});
   const story=createStory({products,icon,openProduct,add,goMenu,brand,tasting});
   const direct=location.protocol!=='file:';
   const menuURL=direct?'/bestellen':'#bestellen',homeURL=direct?'/':location.href.split('#')[0];
@@ -127,7 +132,6 @@
   }
   function navigate(menu){
     const y=scrollY;
-    navToggle(false);
     if(menu!==menuMode){
       history.replaceState({menu:menuMode,y},'',location.href);
       try{history.pushState({menu,y:0},'',menu?menuURL:homeURL)}catch{location.hash=menu?'bestellen':''}
@@ -139,31 +143,23 @@
   window.addEventListener('vpmenu',goMenu);
   window.addEventListener('cartchange',()=>{tasting.dismiss();renderBox()});
   window.addEventListener('popstate',e=>{
-    navToggle(false);
+    navigation.reset();
     for(const modal of $$('dialog[open]'))modal.close();
     route(!!e.state?.menu,e.state?.y||0);
     if(!menuMode&&scrollY<shop.offsetTop) $('.brand').focus({preventScroll:true});
   });
   window.addEventListener('resize',dock);
   document.addEventListener('scroll',dock,{passive:true});
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&document.body.classList.contains('navOpen')){
-      navToggle(false);
-      $('.menuToggle').focus({preventScroll:true});
-    }
-  });
   document.addEventListener('click',e=>{
     const a=e.target.closest('button,a');
     if(a?.closest('.vo'))return;
-    if(a?.matches('.menuToggle')){navToggle(!document.body.classList.contains('navOpen'));return}
+    if(navigation.handle(e,a))return;
     if(a?.matches('[data-menu]')){e.preventDefault();goMenu();return}
-    if(document.body.classList.contains('navOpen'))navToggle(false);
     if(!a)return;
     const d=a.dataset;
     if(d.panel){
       if(dialog.open)dialog.close();
       if(toast.contains(a))$('.cartOpen').focus({preventScroll:true});
-      else if(a.closest('#nav')&&narrow.matches)$('.menuToggle').focus({preventScroll:true});
       tasting.dismiss();order.open(d.panel)
     }
     else if('undo' in d)tasting.undo();
@@ -176,11 +172,8 @@
     else if(d.filter){filter=d.filter;renderMenu();dock()}
     else if('home' in d){e.preventDefault();navigate(false)}
     else if(a.hash&&$(a.hash)){
-      e.preventDefault();const node=$(a.hash);if(node.tagName==='DETAILS')node.open=true;
-      const heading=node.querySelector('h2,summary')||node;
-      if(heading.tagName!=='SUMMARY')heading.tabIndex=-1;
-      heading.focus({preventScroll:true});
-      scrollTo({top:Math.max(0,scrollY+node.getBoundingClientRect().top-header.offsetHeight),behavior:reduced.matches||scrollY<shop.offsetTop?'instant':'smooth'})
+      e.preventDefault();
+      section($(a.hash)).focus({preventScroll:true});
     }
   });
   const startMenu=location.pathname.endsWith('/bestellen')||location.hash==='#bestellen';
