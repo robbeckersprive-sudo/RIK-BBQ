@@ -1,0 +1,459 @@
+/* Menu en box. De kaart gebruikt dezelfde houtskool, room en kooltjes als de film. */
+#bestellen {
+  --type-accent: #ff7751;
+  background: var(--ink);
+  color: var(--cream);
+  border-block: 1px solid #fff1db29;
+  padding-block: clamp(62px,7vw,114px);
+}
+body.menuRoute #bestellen {
+  padding-top: calc(var(--hdr) + clamp(32px,3.8vw,60px));
+}
+#bestellen .shopHead { margin-bottom: clamp(24px,2.7vw,44px); }
+#bestellen .eyebrow, .dishType {
+  color: var(--type-accent);
+  font: 700 16px/1.2 Barlow, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+#bestellen .eyebrow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+#bestellen .eyebrow::before {
+  content: "";
+  width: 30px;
+  height: 2px;
+  background: var(--orange);
+}
+#shop-title, #bestellen h3, #product h2 {
+  font: 805 32px/1.04 var(--body);
+  text-transform: none;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+  mask: none;
+}
+#shop-title {
+  font-size: clamp(46px,6.15vw,108px);
+  line-height: .96;
+  letter-spacing: -.061em;
+  font-weight: 850;
+  margin-left: -.035em;
+}
+#bestellen .deliveryLine {
+  font-size: clamp(15px,1.3vw,20px);
+  line-height: 1.4;
+  letter-spacing: -.02em;
+  color: #e2d7c6;
+  text-wrap: pretty;
+}
+.market {
+  gap: clamp(34px,4.7vw,92px);
+  grid-template-columns: minmax(0,1.78fr) minmax(353px,1fr);
+}
+.filters {
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 28px;
+}
+.filters button {
+  min-height: 44px;
+  padding: 8px clamp(11px,1.25vw,24px);
+  border: 1px solid #fff1db59;
+  font-weight: 640;
+  font-size: clamp(14px,1.09vw,17px);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.filters button[aria-pressed=true] {
+  background: var(--cream);
+  color: var(--ink);
+  border-color: var(--cream);
+}
+.filters button:not([aria-pressed=true]):hover { background: #fff1db14; }
+#dishes { gap: clamp(32px,3.5vw,62px) clamp(18px,2vw,34px); }
+.dishCard { min-width: 0; }
+.dishPhoto {
+  border-radius: 15px;
+  aspect-ratio: 1.54;
+  background: #211b17;
+}
+.dishPhoto img { object-position: 64% center; }
+.dishCard .dishType {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 20px 0 0;
+  color: var(--type-accent);
+  font: 700 14px/1.2 Barlow,sans-serif;
+  letter-spacing: .1em;
+  flex: none;
+}
+.dishType svg { width: 20px; height: 20px; }
+#bestellen .dishCard h3 {
+  font-size: clamp(26px,2.4vw,40px);
+  margin: 7px 0 9px;
+}
+.dishCard h3 button { letter-spacing: inherit; }
+.dishCard p:not(.dishType) {
+  font-size: clamp(15px,1.1vw,18px);
+  color: #d7cdbe;
+  line-height: 1.38;
+  letter-spacing: -.01em;
+  text-wrap: pretty;
+}
+.dishPrice {
+  margin-top: 20px;
+  border-top: 1px solid #fff1db33;
+  padding-top: 14px;
+}
+.dishPrice span {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  font-size: clamp(18px,1.5vw,24px);
+  letter-spacing: -.04em;
+  font-weight: 790;
+}
+.dishPrice b {
+  font-size: 15px;
+  font-weight: 520;
+  letter-spacing: -.02em;
+  color: #d7cdbe;
+  margin: 0;
+}
+.dishPrice b::after {
+  content: "·";
+  margin-left: 11px;
+}
+.dishPrice .plusBtn:not(:disabled) {
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  font-size: 0;
+  background: var(--orange);
+  color: var(--ink);
+  transition: background-color .18s, transform .18s;
+}
+.dishPrice .plusBtn:disabled {
+  color: #e7d9c6;
+  font-size: 14px;
+  gap: 0;
+  width: auto;
+  background: transparent;
+  padding: 0;
+}
+.dishPrice .plusBtn .icon { width: 23px; height: 23px; stroke-width: 2; }
+.dishPrice .plusBtn:not(:disabled):hover { background: #ff7851; transform: scale(1.055); }
+.dishPrice .plusBtn:not(:disabled):active { transform: scale(.93); }
+.dishCard button { scroll-margin-block: calc(var(--hdr) + 10px) 90px; }
+
+/* De box blijft in beeld. Alleen de inhoud scrolt als de lijst lang wordt. */
+.boxPreview {
+  --rule: #15131038;
+  background: var(--cream);
+  color: var(--ink);
+  padding: clamp(20px,1.96vw,34px);
+  border: 0;
+  border-radius: 20px;
+  top: calc(var(--hdr) + 16px);
+  position: sticky;
+}
+#bestellen .boxHeading h3 { font-size: clamp(25px,2.25vw,36px); }
+.boxHeading { gap: 12px; flex-wrap: wrap; }
+.boxHeading > span { font-size: 14px; letter-spacing: -.02em; }
+#tray {
+  aspect-ratio: 2.45;
+  border: 0;
+  border-radius: 11px;
+  margin-block: 20px;
+  padding: 13px;
+}
+#tray > span {
+  width: 54%;
+  rotate: -5deg;
+  border: 0;
+  padding: 0;
+  color: #382015;
+  opacity: .84;
+}
+#tray > span img { height: auto; display: block; }
+#tray .item { min-width: 0; }
+#tray .item b { border-radius: 6px; font-size: 13px; font-weight: 700; }
+#tray .more {
+  flex: none;
+  background: var(--ink);
+  color: var(--cream);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+.heads { gap: 12px; }
+.heads strong { font-size: clamp(15px,1.1vw,18px); letter-spacing: -.03em; line-height: 1.25; }
+.boxPreview .stepper {
+  border-color: var(--rule);
+  border-radius: 22px;
+  gap: 0;
+  flex-shrink: 0;
+}
+.boxPreview .stepper button { width: 44px; height: 44px; }
+.boxPreview .stepper button:focus-visible { outline-offset: -4px; }
+.boxPreview .stepper span { min-width: 24px; }
+.perGuest { margin: 8px 0 16px; font-size: 14px; line-height: 1.38; color: #514638; }
+#selections {
+  max-height: 201px;
+  overscroll-behavior: auto;
+  scrollbar-color: #795b47 #15131010;
+  scrollbar-width: thin;
+  scroll-snap-type: y proximity;
+  background:
+    linear-gradient(var(--cream),transparent) top / 100% 30px no-repeat local,
+    linear-gradient(transparent,var(--cream)) bottom / 100% 30px no-repeat local,
+    linear-gradient(#38201518,transparent) top / 100% 10px no-repeat scroll,
+    linear-gradient(transparent,#38201518) bottom / 100% 10px no-repeat scroll;
+}
+.entry { gap: 9px; scroll-snap-align: start; }
+.entry strong {
+  font-size: 15px;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.entry small { margin-top: 3px; font-size: 13px; color: #514638; letter-spacing: 0; }
+.entry b { white-space: nowrap; letter-spacing: -.025em; }
+.goCart.btn, #product .btn {
+  min-height: 56px;
+  padding-inline: 19px;
+  letter-spacing: -.025em;
+  border-radius: 12px;
+  font-weight: 790;
+}
+.goCart.btn { margin-top: 20px; gap: 12px; }
+.goCart.btn b { font-weight: inherit; }
+.boxPreview .checkDelivery {
+  justify-content: center;
+  margin: 7px auto -9px;
+  min-height: 44px;
+  color: #514638;
+  font-size: 14px;
+}
+.boxPreview .checkDelivery span { border: 0; }
+.boxPreview .checkDelivery .icon, .boxPreview .checkDelivery:hover { color: #983819; }
+
+/* Een eigen detailvenster houdt de kaart vrij van lange teksten op de telefoon. */
+#product {
+  width: min(568px,calc(100% - 28px));
+  background: var(--cream);
+  border-radius: 20px;
+  box-shadow: 0 20px 100px #0007;
+  max-height: 92dvh;
+  scrollbar-width: thin;
+  color: var(--ink);
+  --rule: #15131036;
+}
+#product::backdrop { background: #0f0b09cc; }
+#product[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#product .xBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #fff1db66;
+  background: #151310ea;
+}
+#product .xBtn:hover { background: var(--ink); }
+.detailPhoto { flex: none; height: clamp(108px,25svh,276px); }
+.detailContent {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: clamp(21px,2.3vw,34px);
+  scroll-padding-block: 12px;
+}
+#product h2 {
+  font-size: clamp(34px,7.8vw,50px);
+  margin: 0 0 13px;
+}
+#product .dishType { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: #a63d19; }
+.detailContent > p { line-height: 1.4; letter-spacing: -.01em; }
+.detailContent > p b { font-size: 19px; letter-spacing: -.03em; }
+.detailContent .deliveryLine { color: #8c371b; margin: 11px 0 18px; }
+.detailContent summary { min-height: 46px; padding: 9px 0; font-weight: 710; letter-spacing: -.025em; }
+.detailContent summary::after { line-height: 1; }
+.detailContent details p { padding-bottom: 17px; font-size: 15px; }
+.detailContent details img { border-radius: 11px; }
+.detailContent .stockNotice { font-weight: 650; color: #932a14; margin-top: 14px; }
+.detailContent .stockNotice:empty { display: none; }
+#product .btn { margin-top: 22px; justify-content: space-between; }
+#product .textAction { margin-top: 11px; min-height: 44px; color: #8c371b; }
+.toast {
+  color: var(--cream);
+  background: #211b17;
+  border: 1px solid #fff1db44;
+  border-radius: 12px;
+  white-space: normal;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  line-height: 1.3;
+}
+.toast button { color: #ff8663; white-space: nowrap; min-height: 44px; }
+.toast.show { padding-block: 6px; }
+
+@media (min-width:961px) {
+  .boxPreview { max-height: calc(100svh - var(--hdr) - 32px); overflow: auto; scrollbar-width: thin; }
+  #tray { max-height: 23svh; width: 100%; }
+}
+@media (max-height:920px) {
+  #selections { max-height: 134px; }
+}
+@media (min-width:961px) and (max-height:840px) {
+  body.menuRoute #bestellen { padding-top: calc(var(--hdr) + 29px); }
+  #bestellen .eyebrow { margin-bottom: 8px; }
+  #shop-title { font-size: clamp(52px,4.7vw,72px); }
+  #bestellen .deliveryLine { margin-top: 11px; }
+  #bestellen .shopHead { margin-bottom: 22px; }
+  .filters { margin-bottom: 16px; }
+  .dishPhoto { aspect-ratio: 1.88; }
+  .dishCard .dishType { margin-top: 13px; }
+  .dishPrice { margin-top: 13px; padding-top: 10px; }
+  .boxPreview { padding: 18px 22px; top: calc(var(--hdr) + 12px); }
+  #tray { margin: 13px 0; aspect-ratio: 3.12; max-height: 17svh; }
+  .perGuest { margin: 6px 0 10px; }
+  .goCart.btn { margin-top: 12px; min-height: 50px; }
+  .boxPreview .checkDelivery { margin-top: 5px; }
+}
+@media (min-width:961px) and (max-height:664px) {
+  #tray { display: none; }
+  .heads { margin-top: 15px; }
+}
+@media (min-width:961px) and (max-width:1070px) {
+  .market { grid-template-columns: minmax(0,1fr) 336px; gap: 28px; }
+  .boxPreview { padding-inline: 17px; }
+  .filters button { font-size: 13px; padding-inline: 10px; }
+  .filters { gap: 5px; }
+}
+@media (max-width:960px) {
+  .market { display: block; }
+  .boxPreview { position: static; margin-top: 46px; padding: 24px; }
+  #tray { aspect-ratio: 3; }
+  .mobileBox.btn {
+    min-height: 56px;
+    min-width: 0;
+    border-radius: 12px;
+    color: var(--ink);
+    box-shadow: 0 0 0 1px #15131025, 0 10px 24px #15131066;
+    bottom: max(14px,env(safe-area-inset-bottom));
+    padding-inline: 14px;
+    font-size: 16px;
+    gap: 10px;
+  }
+  .toast { bottom: calc(78px + max(14px,env(safe-area-inset-bottom))); }
+  #dishes { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:960px) and (min-height:765px) {
+  #selections { max-height: 201px; }
+}
+@media (max-width:600px), (max-width:960px) and (max-height:700px) {
+  #bestellen .eyebrow { font-size: 15px; margin-bottom: 13px; }
+  #shop-title { font-size: clamp(44px,12.5vw,66px); max-width: 12ch; }
+  #bestellen .deliveryLine { margin-top: 13px; font-size: clamp(14px,3.8vw,17px); }
+  .filters { gap: 6px; margin-bottom: 13px; }
+  .filters button { font-size: 14px; padding: 8px 14px; }
+  #dishes { grid-template-columns: 1fr; gap: 0; }
+  .dishCard {
+    display: grid;
+    grid-template-columns: clamp(82px,23vw,118px) minmax(0,1fr) auto;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    column-gap: clamp(10px,3.1vw,19px);
+    padding-block: 17px;
+    border-bottom: 1px solid #fff1db33;
+  }
+  .dishPhoto { grid-column: 1; grid-row: 1 / 4; border-radius: 11px; aspect-ratio: 1; }
+  .dishType { grid-column: 2; grid-row: 1; }
+  .dishCard .dishType { font-size: 12px; letter-spacing: .075em; align-self: end; margin: 0; }
+  .dishType svg { height: 16px; width: 16px; }
+  #bestellen .dishCard h3 {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: clamp(21px,5.75vw,28px);
+    line-height: 1.05;
+    margin: 5px 0 6px;
+  }
+  .dishCard p:not(.dishType) { display: none; }
+  .dishPrice { display: contents; }
+  .dishPrice span {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+    font-size: 16px;
+    letter-spacing: -.025em;
+    gap: 7px;
+  }
+  .dishPrice b { font-size: 14px; margin: 0; }
+  .dishPrice b::after { margin-left: 7px; }
+  .dishPrice .plusBtn { grid-column: 3; grid-row: 1 / 4; }
+  .dishPrice .plusBtn:disabled { grid-row: 3; grid-column: 2 / 4; justify-self: end; font-size: 12px; min-height: 32px; }
+  .boxPreview { padding: 19px; }
+  .boxHeading > span { font-size: 13px; }
+  .boxHeading > span svg { display: none; }
+  #tray { margin: 15px 0; aspect-ratio: 2.35; }
+  .entry { gap: 8px; }
+  .goCart.btn { font-size: 16px; }
+  .mobileBox.btn { font-size: 15px; }
+}
+@media (min-width:601px) and (max-width:960px) and (max-height:700px) {
+  #shop-title { max-width: none; font-size: clamp(45px,6.1vw,56px); }
+  .dishCard {
+    grid-template-columns: clamp(82px,11vw,102px) minmax(0,1fr) auto;
+    column-gap: 12px;
+  }
+  #bestellen .dishCard h3 { font-size: clamp(21px,2.7vw,25px); }
+}
+@media (min-width:710px) and (max-width:960px) and (max-height:700px) {
+  #dishes { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 25px; }
+}
+@media (max-width:960px) and (max-height:510px) and (orientation:landscape) {
+  body.menuRoute #bestellen { padding-top: calc(var(--hdr) + 18px); }
+  #bestellen .eyebrow { display: none; }
+  #shop-title { max-width: none; font-size: 40px; }
+  #bestellen .deliveryLine { margin-top: 8px; font-size: 15px; }
+  #bestellen .shopHead { margin-bottom: 15px; }
+  .filters { margin-bottom: 3px; }
+  .filters button { font-size: 13px; padding-inline: 10px; }
+}
+@media (max-width:380px) {
+  #bestellen .boxHeading h3 { font-size: 22px; }
+  .boxPreview { padding: 15px; }
+  #selections { max-height: 160px; }
+  .entry { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; min-height: 80px; }
+  .entry b { grid-column: 1; font-size: 13px; }
+  .entry .stepper { grid-column: 2; grid-row: 1 / 3; }
+  .goCart.btn { gap: 9px; padding: 14px; font-size: 15px; }
+  .filters button { padding-inline: 10px; font-size: 13px; }
+  .dishPrice span { flex-wrap: wrap; gap: 5px; font-size: 15px; }
+  .dishPrice b { font-size: 13px; }
+  .dishPrice b::after { margin-left: 5px; }
+}
+@media (max-height:640px) {
+  .detailPhoto { height: 20svh; }
+  .detailContent { padding-block: 17px; }
+  .detailContent > p { font-size: 15px; }
+  .detailContent .deliveryLine { font-size: 13px; }
+  #product .btn { margin-top: 16px; }
+}
+@media (max-height:510px) and (min-width:560px) {
+  #product[open] { flex-direction: row; width: min(840px,95vw); height: 92dvh; }
+  #product .xBtn { left: 14px; right: auto; }
+  .detailPhoto { width: 35%; height: auto; }
+  #product h2 { font-size: 34px; }
+}

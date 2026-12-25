@@ -15,4 +15,4 @@ await cp(source, output, {
     return true
   }
 })
-console.log('Vuurpost gebouwd in dist/ vanuit public/.')
+console.log('rookgoed. gebouwd in dist/ vanuit public/.')

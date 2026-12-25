@@ -10,9 +10,6 @@
     },
     "api/callback.mjs": {
       "maxDuration": 60
-    },
-    "api/demo-order.mjs": {
-      "includeFiles": "public/{actions,catalog}.js"
     }
   },
   "rewrites": [
@@ -50,12 +47,26 @@
           "value": "no-referrer"
         },
         {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
-        {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/studio(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

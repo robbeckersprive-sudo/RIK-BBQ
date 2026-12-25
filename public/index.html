@@ -2,20 +2,28 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="vuurpost-api" content="/api/demo-order">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Vuurpost · Low &amp; slow BBQ aan huis</title>
-  <meta name="theme-color" content="#110f0d">
-  <meta name="robots" content="noindex,nofollow">
+  <title>rookgoed. · Low &amp; slow BBQ aan huis</title>
+  <meta name="theme-color" content="#151310">
+  <meta property="og:title" content="rookgoed. — Geduld proef je.">
+  <meta property="og:description" content="Stel je box samen met langzaam gegaarde BBQ. Gekoeld bezorgd. Jij warmt op wanneer je wilt.">
+  <meta property="og:image" content="https://rik-bbq.vercel.app/assets/brisket.webp">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:type" content="website">
+  <link rel="apple-touch-icon" href="/assets/rookgoed-app.png">
   <meta name="description" content="Stel je eigen BBQ-box samen met brisket, pulled pork, spareribs en bijgerechten. Gegaard, gekoeld bezorgd en thuis op te warmen.">
   <link rel="icon" href="assets/brand.svg">
-  <link rel="preload" href="assets/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/barlow-condensed.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="order.css">
+  <link rel="stylesheet" href="rookgoed.css">
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="after.css">
+  <script defer src="rookgoed.js"></script>
+  <script defer src="identity.js"></script>
   <script defer src="icons.js"></script>
   <script defer src="catalog.js"></script>
-  <script defer src="actions.js"></script>
   <script defer src="order.js"></script>
   <script defer src="films.js"></script>
   <script defer src="frames.js"></script>
@@ -25,7 +33,7 @@
 <body>
   <a class="skip" href="#bestellen" data-menu>Sla het verhaal over</a>
   <header id="topnav">
-    <a class="brand" data-home href="./" aria-label="Vuurpost, home"><img src="assets/brand.svg" alt="">VUURPOST</a>
+    <a class="brand" data-home href="./" aria-label="rookgoed. Naar het begin"><span id="brandMark"><img src="assets/rookgoed-room.svg" alt="rookgoed."></span><small>Low &amp; slow BBQ aan huis</small></a>
     <nav id="nav" aria-label="Hoofdnavigatie">
       <a href="#bestellen" data-menu>Menu</a>
       <a href="#zo-werkt-het">Zo werkt het</a>
@@ -33,7 +41,7 @@
       <a href="#vragen">Veelgestelde vragen</a>
     </nav>
     <div class="topTools">
-      <button class="cartOpen" data-panel="cart"><i data-icon="shopping-bag"></i>Mijn box <span id="counter">0</span></button>
+      <button class="cartOpen" aria-label="Mijn box" data-panel="cart"><i data-icon="shopping-bag"></i><strong>Mijn box</strong> <span id="counter">0</span></button>
       <button aria-controls="nav" aria-expanded="false" class="menuToggle" aria-label="Navigatie openen"><i data-icon="menu-2"></i></button>
     </div>
   </header>
@@ -46,31 +54,29 @@
         <div class="ink-word" aria-hidden="true"></div>
         <div class="finale" inert>
           <div class="finaleCopy"><div class="kicker"><b></b>Jouw BBQ-box</div>
-            <h2 class="worn">Wie schuift<br><span>er aan?</span></h2>
+            <h2 >Wie schuift<br> <span>aan?</span></h2>
             <p>Mix je favoriete vlees en bijgerechten. Wij bezorgen je box gekoeld aan huis.</p>
-            <a class="btn" data-menu href="#bestellen">Stel je BBQ samen <i data-icon="arrow-right"></i></a>
+            <a class="btn" data-menu href="#bestellen">Stel je box samen <i data-icon="arrow-right"></i></a>
           </div>
           <div class="lastTray"><div class="finalItems"></div></div>
         </div>
         <div class="copy">
-          <div class="kicker"><b></b><span>Low &amp; slow BBQ</span><em></em><span>Thuisbezorgd</span></div>
-          <h1 class="headline worn"><span>Uren in de rook.</span><span>Bij jou op tafel.</span></h1>
-          <p>Wij garen het vlees low &amp; slow en bezorgen je bestelling gekoeld. Jij warmt alles thuis op wanneer het jou uitkomt.</p>
+          <div class="kicker"><b></b>Uit onze smoker</div>
+          <h1 class="headline"><span>Geduld</span><span>proef je<i class="ember-end" aria-hidden="true"></i></span></h1>
+          <p>Langzaam gegaard. Gekoeld bezorgd.<br>Jij warmt op wanneer je wilt.</p>
           <div class="choices">
-            <a class="btn mainCta" data-menu href="#bestellen">Bestel je BBQ <i data-icon="arrow-right"></i></a>
-            <button class="postcode" data-panel="delivery"><i data-icon="map-pin"></i><span>Check je postcode</span></button>
+            <a class="btn mainCta" data-menu href="#bestellen">Stel je box samen <i data-icon="arrow-right"></i></a>
           </div>
         </div>
         <div class="hotspot">
           <button type="button" class="spotAdd" aria-label="Brisket toevoegen"><i data-icon="plus"></i></button>
-          <svg aria-hidden="true" viewBox="0 0 84 54" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6q18 48 73 37M17 11L4 5 3 19"/></svg>
           <button type="button" class="dishLabel"><span>Brisket</span><small></small></button>
         </div>
         <div class="transport">
           <button class="scrollHint"><span><i data-icon="arrow-down"></i></span>Scroll door het menu</button>
           <nav class="stops" aria-label="Kies een gerecht"></nav>
           <div class="arrows">
-            <span class="meter"><strong>01</strong><span>/</span>06</span>
+            <span class="meter"><strong>01</strong><span>/</span>10</span>
             <button class="circle" aria-label="Vorig gerecht" data-step="-1"><i data-icon="arrow-left"></i></button>
             <button class="circle" aria-label="Volgend gerecht" data-step="1"><i data-icon="arrow-right"></i></button>
           </div>
@@ -81,13 +87,13 @@
       <div class="wrap">
         <div class="shopHead"><div>
           <p class="eyebrow">Het menu</p>
-          <h2 tabindex="-1" id="shop-title" class="worn">Stel je BBQ samen</h2>
+          <h2 tabindex="-1" id="shop-title">Stel je box samen<i class="ember-end" aria-hidden="true"></i></h2>
           <p class="deliveryLine">Gegaard · Gekoeld bezorgd · Thuis opwarmen</p>
         </div>
-        <div class="demoNote"><i data-icon="info-circle"></i>Demowinkel met voorbeeldprijzen</div></div>
+        </div>
         <div class="market">
           <div class="leftShop">
-            <div class="filters" role="group" aria-label="Filter menu"><button data-filter="all" aria-pressed="true">Alles</button><button data-filter="meat" aria-pressed="false">Vlees</button><button data-filter="side" aria-pressed="false">Bijgerechten</button></div>
+            <div class="filters" role="group" aria-label="Filter menu"><button data-filter="all" aria-pressed="true">Alles</button><button data-filter="meat" aria-pressed="false">Grote stukken</button><button data-filter="pulled" aria-pressed="false">Geplukt</button><button data-filter="ribs" aria-pressed="false">Spareribs</button><button data-filter="side" aria-pressed="false">Bijgerechten</button></div>
             <div id="dishes"></div>
           </div>
           <aside class="boxPreview" aria-label="Jouw BBQ-box">
@@ -100,41 +106,98 @@
             <p class="perGuest"></p>
             <div id="selections"></div>
             <button class="btn goCart" data-panel="cart"><span>Bekijk je box</span> <b></b> <i data-icon="arrow-right"></i></button>
-            <button class="checkDelivery postcode" data-panel="delivery"><i data-icon="map-pin"></i><span>Check je postcode</span></button>
+            <button class="checkDelivery postcode" data-panel="delivery"><i data-icon="map-pin"></i><span>Zo bezorgen we</span></button>
           </aside>
         </div>
       </div>
     </section>
-    <section class="process" id="zo-werkt-het">
+<section class="process" id="zo-werkt-het" aria-labelledby="process-title">
       <div class="wrap">
         <p class="eyebrow">Zo werkt het</p>
-        <h2 class="worn">Van de smoker <span>naar je tafel</span></h2>
+        <h2 id="process-title">Van smoker tot tafel<i class="ember-end" aria-hidden="true"></i></h2>
         <div class="steps">
-          <article><figure><img loading="lazy" src="assets/smoker.webp" alt="Brisket op de smoker"></figure><h3>Wij nemen de tijd.</h3><p>Op de smoker gaart het vlees rustig op lage temperatuur. Zo ontstaat die donkere korst vol smaak.</p></article>
-          <article><figure><img loading="lazy" src="assets/delivery.webp" alt="Voorbeeld van een box met gekoelde, verpakte gerechten"></figure><h3>Gekoeld aan je deur.</h3><p>Je kiest een bezorgmoment. Wij brengen de gegaarde gerechten gekoeld en apart verpakt bij je thuis.</p><button class="textAction" data-panel="delivery">Check je postcode <i data-icon="arrow-right"></i></button></article>
-          <article><figure><img loading="lazy" src="assets/table.webp" alt="Een gedekte tafel met brisket, puree en gegrilde maïs"></figure><h3>Jij kiest wanneer je eet.</h3><p>Warm je BBQ thuis op met de uitleg bij je bestelling. Zet de schalen op tafel en schuif aan.</p><button class="textAction" data-panel="heating">Thuis opwarmen <i data-icon="arrow-right"></i></button></article>
+          <article>
+            <figure><img loading="lazy" decoding="async" src="assets/smoker.webp" alt="Brisket met een donkere korst op het rooster van de smoker"></figure>
+            <h3>Wij nemen de tijd.</h3>
+            <p>Houtrook, lage hitte en uren geduld. Zo krijgt het vlees een donkere korst en blijft het vanbinnen mals.</p>
+            <a class="textAction" data-menu href="#bestellen">Kies je gerechten <i data-icon="arrow-right"></i></a>
+          </article>
+          <article>
+            <figure><img loading="lazy" decoding="async" src="assets/delivery.webp" alt="BBQ-box met apart verpakte brisket, pulled pork en mac &amp; cheese"></figure>
+            <h3>Gekoeld aan je deur.</h3>
+            <p>De gerechten gaan apart verpakt in je box. We spreken met je af wanneer we die gekoeld bij je thuisbezorgen.</p>
+            <button type="button" class="textAction" data-panel="delivery">Over de bezorging <i data-icon="arrow-right"></i></button>
+          </article>
+          <article>
+            <figure><img loading="lazy" decoding="async" src="assets/table.webp" alt="Plakken brisket, gegrilde maïs en aardappelpuree op tafel"></figure>
+            <h3>Jij schuift aan.</h3>
+            <p>Iedereen er? Warm elk gerecht op volgens de aanwijzingen op de verpakking. Zet de schalen op tafel en pak zelf ook een stoel.</p>
+            <button type="button" class="textAction" data-panel="heating">Thuis opwarmen <i data-icon="arrow-right"></i></button>
+          </article>
         </div>
       </div>
     </section>
-    <section class="faq paper" id="vragen">
+    <section class="faq" id="vragen" aria-labelledby="faq-title">
       <div class="wrap">
-        <h2 class="worn">Veelgestelde vragen</h2>
-        <details><summary>Wordt mijn BBQ warm bezorgd?</summary><p>Je gerechten zijn al gegaard. We bezorgen ze gekoeld, zodat je ze zelf kunt opwarmen wanneer je aan tafel gaat.</p></details>
-        <details><summary>Hoe warm ik mijn BBQ op?</summary><p>De methode verschilt per gerecht en verpakking. Volg altijd de aanwijzingen op het etiket. De definitieve keukeninstructies zijn in deze demo nog niet beschikbaar.</p><button class="textAction" data-panel="heating">Bekijk de uitleg <i data-icon="arrow-right"></i></button></details>
-        <details><summary>Wat kost de bezorging en wanneer komen jullie?</summary><p>Vul je postcode in om het bezorggebied, de kosten en het eerstvolgende bezorgmoment te bekijken. In de demo zijn alle tijdvakken en tarieven fictief.</p><button data-panel="delivery" class="textAction">Check je postcode <i data-icon="arrow-right"></i></button></details>
-        <details><summary>Kan ik ook losse gerechten bestellen?</summary><p>Ja, kies een enkel gerecht of vul je box met een combinatie van vlees en bijgerechten. Je ziet het gewicht per artikel en het bedrag voor je hele box.</p></details>
-        <details id="allergenen"><summary>Waar vind ik informatie over allergenen?</summary><p>Open een gerecht via de foto of de naam en kies Allergenen. De keuken heeft de gegevens voor deze demo nog niet bevestigd. Gebruik de voorbeelden dus niet als allergieadvies.</p></details>
-        <details id="contact"><summary>Kan ik al echt bestellen?</summary><p>Dit is een proefwinkel van Vuurpost. Je kunt alle stappen testen met fictieve gegevens. Er wordt niets betaald of geleverd. Contactgegevens volgen bij de opening.</p></details>
+        <div class="faqIntro">
+          <p class="eyebrow">Goed om te weten</p>
+          <h2 id="faq-title">Veelgestelde vragen<i class="ember-end" aria-hidden="true"></i></h2>
+        </div>
+        <div class="faqList">
+          <details>
+            <summary>Hoe bestel ik mijn BBQ-box?</summary>
+            <p>Kies je gerechten en controleer je box. Open de ingevulde e-mail of kopieer de aanvraag naar je eigen mail. Verstuur die zelf naar ons. We bevestigen per e-mail de beschikbaarheid, de bezorging, het totaalbedrag en de manier van betalen.</p>
+            <button type="button" class="textAction" data-panel="cart">Bekijk je box <i data-icon="arrow-right"></i></button>
+          </details>
+          <details>
+            <summary>Kan ik ook één gerecht kiezen?</summary>
+            <p>Ja. Eén portie pulled pork of een tafel vol om te delen, je kiest zelf wat er in je box gaat. Bij elk gerecht staan het gewicht en de prijs per portie.</p>
+          </details>
+          <details>
+            <summary>Wat kost de bezorging en wanneer komen jullie?</summary>
+            <p>Dat hangt af van je adres en het bezorgmoment. We stemmen de bezorging met je af en bevestigen de kosten per e-mail voordat je betaalt.</p>
+            <button type="button" class="textAction" data-panel="delivery">Over de bezorging <i data-icon="arrow-right"></i></button>
+          </details>
+          <details>
+            <summary>Komt het eten warm aan?</summary>
+            <p>We bezorgen de gerechten gegaard en gekoeld. Zo kun je ze opwarmen wanneer iedereen aan tafel zit.</p>
+          </details>
+          <details>
+            <summary>Hoe warm ik de gerechten op?</summary>
+            <p>Dat verschilt per gerecht en verpakking. Volg de opwarminstructies bij je box. Heb je verschillende gerechten? Kijk van tevoren welke het langst nodig heeft.</p>
+            <button type="button" class="textAction" data-panel="heating">Bekijk de uitleg <i data-icon="arrow-right"></i></button>
+          </details>
+          <details id="allergenen">
+            <summary>Hoe zit het met allergenen?</summary>
+            <p>Heb je een allergie? Vraag ons vóór je bestelt naar de ingrediënten, allergenen en mogelijke kruisbesmetting. Vermeld om welke gerechten het gaat.</p>
+            <a class="textAction" href="mailto:robbeckers.prive@gmail.com?subject=rookgoed.%20%E2%80%94%20Vraag%20over%20allergenen">Mail de keuken <i data-icon="arrow-right"></i></a>
+          </details>
+          <details id="contact">
+            <summary>Hoe kan ik jullie bereiken?</summary>
+            <p>Mail ons op <a href="mailto:robbeckers.prive@gmail.com">robbeckers.prive@gmail.com</a>. Gaat je vraag over een bestaande aanvraag? Reageer dan op die e-mail.</p>
+          </details>
+        </div>
       </div>
     </section>
   </main>
-  <footer>
+  <footer class="rgFoot">
     <div class="wrap">
-      <h2 class="closing">Wij houden het vuur aan.<br><span>Jij de avond vrij.</span></h2>
-      <a class="btn" data-menu href="#bestellen">Bestel je BBQ <i data-icon="arrow-right"></i></a>
-      <div class="links"><button data-panel="delivery">Bezorging</button><button data-panel="heating">Opwarmen</button><a href="#allergenen">Allergenen</a><a href="#contact">Contact</a><a href="./" data-home>Naar boven ↑</a></div>
-      <a class="stamp worn" href="./" data-home>VUURPOST</a>
-      <p class="fineprint">Vuurpost · Demowinkel · Beelden zijn serveerimpressies</p>
+      <div class="footInvite">
+        <h2 class="closing">Wij nemen de tijd.<br>Jij de avond<i class="ember-end" aria-hidden="true"></i></h2>
+        <a class="btn" data-menu href="#bestellen">Stel je box samen <i data-icon="arrow-right"></i></a>
+      </div>
+      <nav class="links" aria-label="Onderaan de pagina">
+        <button type="button" data-panel="delivery">Bezorging</button>
+        <button type="button" data-panel="heating">Opwarmen</button>
+        <a href="#allergenen">Allergenen</a>
+        <a href="mailto:robbeckers.prive@gmail.com">Contact</a>
+        <a href="./" data-home>Naar boven <span aria-hidden="true">↑</span></a>
+      </nav>
+      <a class="stamp" href="./" data-home aria-label="rookgoed. Naar het begin"><img src="assets/rookgoed-room.svg" width="880" height="177" loading="lazy" alt="rookgoed."></a>
+      <div class="footLine">
+        <p>Low &amp; slow BBQ aan huis</p>
+        <p class="fineprint">© rookgoed.</p>
+      </div>
     </div>
   </footer>
   <button class="mobileBox btn" data-panel="cart" hidden></button>

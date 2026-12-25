@@ -110,10 +110,9 @@ body.menuRoute .shop{padding-top:calc(var(--hdr) + 56px)}
 h2{font-size:clamp(52px,6.15vw,112px);letter-spacing:-.016em}
 h3{font-size:clamp(24px,2.05vw,38px)}
 #shop-title{outline:0}
-.shopHead,.heads,.boxHeading,.dishPrice,.entry,.entry>div,.textAction,.stepper,.tabs,.demoNote,.filters,.boxHeading>span{display:flex;align-items:center;justify-content:space-between}
+.shopHead,.heads,.boxHeading,.dishPrice,.entry,.entry>div,.textAction,.stepper,.tabs,.filters,.boxHeading>span{display:flex;align-items:center;justify-content:space-between}
 .shopHead{align-items:flex-end;gap:20px;margin-bottom:40px}
 .deliveryLine{font-size:17px;margin-top:15px}
-.demoNote{gap:7px;font-size:14px;font-weight:600;color:#73452e}
 .market{display:grid;grid-template-columns:1.68fr 1fr;gap:5.2vw;position:relative;align-items:start}
 .filters{justify-content:flex-start;gap:8px;margin-bottom:23px}
 .filters button{padding:10px 23px;font-weight:700;font-size:15px;border-radius:99px;border:1px solid #b6a48b;transition:background-color .25s}
@@ -274,7 +273,7 @@ footer .btn{width:max-content;margin-top:36px}
 body.menuRoute .shop{padding-top:calc(var(--hdr) + 36px)}
 .shopping{font-size:14px}
 .shopHead{margin-bottom:24px}
-.deliveryLine{font-size:14px}.demoNote{font-size:13px}
+.deliveryLine{font-size:14px}
 h2{font-size:clamp(40px,10.15vw,70px)}
 #dishes{gap:30px 14px}
 .dishCard p{font-size:14px}

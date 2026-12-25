@@ -1,0 +1,134 @@
+/* rookgoed. | Typografie en kleur */
+:root{--ink:#151310;--orange:#ff542e;--cream:#fff1db;--paper:#fff1db;--display:DM,Arial,sans-serif;--body:DM,Arial,sans-serif;--r:12px;--hdr:clamp(86px,11svh,117px);--edge:clamp(24px,5.25vw,124px)}
+body{background:var(--ink)}h1,h2,h3,.stamp{font-family:var(--body);font-weight:820;text-transform:none;letter-spacing:-.05em;line-height:1}
+.ember-end{display:inline-block;width:.18em;height:.18em;margin-left:.05em;background:url(assets/kooltje.svg) center/contain no-repeat;vertical-align:baseline}
+.btn{border-radius:12px;letter-spacing:-.02em;color:var(--ink);font-weight:790}
+.btn:hover,.spotAdd:hover{background:#ff754e;color:var(--ink)}
+.detailBrand{width:150px;max-width:60%;margin:0 0 16px}
+#topnav{background:linear-gradient(180deg,#100e0bea,transparent)}
+#topnav.docked,body.navOpen #topnav{background:var(--ink);box-shadow:0 1px #fff1db21}
+.brand{--mark:clamp(170px,15.2vw,264px);position:relative;width:var(--mark);height:72px;display:flex;align-items:center;color:var(--cream)}
+#brandMark{display:block;width:100%;margin-top:-10px}
+#brandMark>img{width:100%;transform:none}
+.brand small{position:absolute;left:1px;bottom:calc(50% - var(--mark)*.147);font:700 clamp(10px,.92vw,16px)/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.155em;white-space:nowrap;transition:opacity .15s}
+.brand[data-mark=morph] small,.brand:not([data-mark]) small{opacity:0}
+.brand[data-mark=small] small{font-size:0;left:29%;bottom:calc(50% + 5px);translate:0 50%}
+.brand[data-mark=small] small:after{font:700 clamp(13px,1vw,18px)/1 Barlow,sans-serif;letter-spacing:.116em;content:'Low & slow BBQ'}
+#nav{font-size:clamp(14px,1.08vw,18px);font-weight:640;gap:clamp(20px,2.4vw,47px)}
+.cartOpen{padding:10px 0;gap:10px;border:none;border-radius:4px;min-height:44px}
+.cartOpen:hover{color:#ff774e;background:none}
+.cartOpen span{min-width:24px;height:24px;font-size:14px}
+.cartOpen strong{font-weight:680}
+.cartOpen>.icon{width:23px;height:23px}
+.topTools{gap:15px}
+.menuToggle{width:44px;height:44px}
+/* De bestaande decoder levert het camerabeeld. Eén egale schaduw houdt de tekst leesbaar. */
+.stage{min-height:0}
+.stage .shade{background:linear-gradient(90deg,#100e0cdd,#110f0cc2 25%,#110f0c66 46%,transparent 71%),linear-gradient(0deg,#100e0ced,transparent 27%)}
+.stage .copy{top:50%;width:49vw;max-width:none;translate:0 -50%}
+.stage .headline,.stage[data-item] .headline,.stage .finale h2{color:var(--cream);font:850 min(9.3vw,15.8svh,183px)/.91 var(--body);letter-spacing:-.065em;word-spacing:.055em;padding:0 0 .025em;margin-left:-.035em}
+.stage .headline span,.stage .finale h2 span{color:inherit;white-space:nowrap}
+.stage[data-item=mash] .headline,.stage[data-item=ribs] .headline,.stage[data-item=tomahawk] .headline{font-size:min(8.35vw,15svh,161px)}
+.copy p,.stage .finale p{color:var(--cream);font-size:clamp(16px,1.45vw,26px);font-weight:470;line-height:1.35;letter-spacing:-.02em;margin-top:clamp(16px,2.6svh,34px);max-width:min(38ch,42vw);text-shadow:0 1px 5px #0006}
+.kicker{font:700 clamp(16px,1.21vw,22px)/1 Barlow,sans-serif;letter-spacing:.13em;color:#ff724c;margin-bottom:clamp(14px,2.45svh,30px)}
+.kicker b{width:30px}
+.copy .choices{margin-top:clamp(21px,4.2svh,46px);gap:clamp(20px,2vw,42px)}
+.stage .mainCta,.stage .finale .btn{min-height:clamp(56px,7.65svh,82px);font-size:clamp(17px,1.32vw,23px);padding:14px 24px;min-width:min(23vw,370px);justify-content:space-between}
+.stage[data-item=brisket] .mainCta{min-width:min(27vw,386px)}
+.stage .sideLink{display:none}
+.stage .hotspot{top:auto;bottom:25%;right:12%;gap:11px;background:#151310e8;color:var(--cream);border:1px solid #fff1db73;border-radius:80px;text-shadow:none;padding:7px 20px 7px 8px;filter:none;max-width:47%}
+.hotspot .spotAdd{width:42px;height:42px;border:0;background:var(--orange);color:var(--ink);transform:none}
+.hotspot .spotAdd:before{display:none}.hotspot .spotAdd:hover{background:#ff855d}
+.hotspot .dishLabel{justify-content:center;min-height:44px;gap:4px}
+.hotspot .dishLabel span{font:790 clamp(17px,1.36vw,22px)/1.1 DM,sans-serif;transform:none;letter-spacing:-.03em;white-space:nowrap}
+.hotspot .dishLabel small{font-size:clamp(13px,1.03vw,17px);font-weight:520;letter-spacing:0}
+.ink-word{font-weight:850;font-size:12vw;letter-spacing:-.06em;text-transform:none}
+.stage .finale h2{font-size:min(7.5vw,12svh)}
+.stage .finale p{margin-bottom:1.5em}
+.stage .transport{gap:21px;bottom:max(3svh,env(safe-area-inset-bottom));min-height:44px}
+.transport .scrollHint{gap:7px;font-size:14px;font-weight:650;letter-spacing:-.015em;display:flex}
+.scrollHint>span{display:flex;width:auto;height:auto;min-width:0;min-height:0;align-items:center;color:var(--orange);font-size:17px;border:none}
+.scrollHint:hover span{background:none;color:var(--cream)}
+.transport .stops{flex:1;display:flex;gap:0;position:relative;inset:auto;transform:none;min-width:0}
+.transport .stops:before,.transport .scrollProgress{content:'';position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:#fff1db54;box-shadow:none}
+.transport .scrollProgress{background:var(--orange);pointer-events:none}
+.transport .stop{display:block;position:relative;min-width:0;flex:1;width:auto;height:44px;min-height:0;border-radius:0;aspect-ratio:auto;background:none}
+.transport .stop img{display:none}
+.transport .stop:after,.transport .stop[aria-current=true]:after{inset:calc(50% - 3px) 50% auto auto;border:0;width:1px;height:6px;border-radius:2px;background:#fff1db99}
+.transport .stop:hover:after,.transport .stop:focus-visible:after{height:12px;top:calc(50% - 6px);background:var(--cream)}
+.transport .stop[aria-current=true]:after{background:var(--orange)}
+.transport .stop span{bottom:100%;text-transform:none}
+.meter,.meter strong,.meter span{font:650 15px/1 DM,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.meter{gap:6px;margin-right:5px}.circle{width:44px;height:44px}
+@media(max-width:1100px){
+  :root{--hdr:82px;--edge:4.2vw}
+  .stage .mainCta{min-width:0}
+  .stage .copy{width:53vw}
+  .stage .hotspot{right:7%}
+  .transport .scrollHint{font-size:13px}
+}
+@media(max-width:960px){
+  #nav{background:var(--ink);font-size:22px;gap:5px;letter-spacing:-.035em;padding:12px var(--edge) 32px;max-height:calc(100svh - var(--hdr));overflow:auto}#nav>*{padding:10px 0;border-top:1px solid #fff1db36}
+  #topnav{padding-right:calc(var(--edge) - 7px)}
+  .copy .choices{gap:14px}
+  .stage .mainCta,.stage .finale .btn{font-size:15px;padding-inline:16px;gap:14px}
+}
+@media(max-aspect-ratio:4/5),(max-width:700px) and (orientation:portrait){
+  :root{--hdr:clamp(72px,10svh,110px);--edge:5.6vw}
+  .brand{--mark:min(44vw,224px)}
+  .brand small{font-size:clamp(10px,2.7vw,15px)}
+  .brand[data-mark=small] small:after{letter-spacing:.09em;font-size:clamp(12px,3.55vw,19px)}
+  .cartOpen strong{display:none}
+  .cartOpen{gap:7px;padding:8px 0;min-width:50px}
+  .stage .shade,.stage.playingFilm .shade{background:linear-gradient(180deg,#151310c9 0%,transparent 20%,transparent 31%,#1513102b 40%,#151310de 57%,#151310 73%)}
+  .stage .copy{width:auto;top:auto;left:var(--edge);right:var(--edge);bottom:max(8.7svh,calc(56px + env(safe-area-inset-bottom)));translate:none}
+  .stage .headline,.stage[data-item] .headline{font-size:min(18.6vw,9.25svh);line-height:.91}
+  .stage[data-item=brisket] .headline{font-size:min(20.3vw,9.8svh)}
+  .stage[data-item=tomahawk] .headline,.stage[data-item=ribs] .headline{font-size:min(16.55vw,9.3svh)}
+  .stage .kicker{font-size:clamp(13px,3.9vw,19px);margin-bottom:1.5svh}
+  .stage .copy p,.stage .finale p,.stage:not([data-item=brisket]) .copy p{font-size:clamp(14px,min(4.25vw,2.16svh),24px);max-width:44ch;line-height:1.37;margin-top:2svh}
+  .stage .choices{margin-top:2.7svh}
+  .stage .choices .btn,.stage:not([data-item=brisket]) .choices .btn,.stage .finale .btn{min-width:0;min-height:clamp(49px,7.1svh,76px);gap:10px;font-size:clamp(16px,4.36vw,22px);padding:10px 21px;flex:1;justify-content:space-between}
+  .stage .choices .secondary{display:none}
+  .stage .hotspot{top:35%;bottom:auto;right:var(--edge);padding:4px 14px 4px 5px;gap:8px;max-width:none}
+  .stage[data-item=brisket] .hotspot{top:39.5%}
+  .hotspot .spotAdd{width:36px;height:36px}
+  .spotAdd .icon{width:21px;height:21px}
+  .hotspot .dishLabel span{font-size:clamp(15px,4.1vw,21px)}
+  .hotspot .dishLabel small{font-size:clamp(12px,3.12vw,16px)}
+  .stage .transport{bottom:max(1.2svh,env(safe-area-inset-bottom));gap:10px}
+  .transport .scrollHint{font-size:clamp(11px,3vw,16px);min-height:44px;gap:4px;white-space:nowrap}
+  .scrollHint>span{font-size:14px}
+  .transport .stop{display:none}
+  .transport .arrows{gap:0}
+  .transport .circle{border:0}
+  .transport .meter,.transport .meter strong,.transport .meter span{display:flex;font-size:12px;gap:4px}
+  .transport .arrows{margin-right:-9px}
+  .stage .finale h2{font-size:min(10.5vw,6.6svh)}
+  .stage .finale p{max-width:36ch;margin:1.6svh auto 2.8svh}
+  .stage .finale .btn{width:auto;min-width:64vw;max-width:100%;margin:auto}
+}
+@media(max-height:709px) and (orientation:portrait){
+  .stage .headline,.stage[data-item] .headline{font-size:min(17vw,8.35svh)}
+  .stage[data-item=brisket] .headline{font-size:min(19vw,9.35svh)}
+  .stage .copy p,.stage:not([data-item=brisket]) .copy p{font-size:clamp(13px,2.13svh,15px);line-height:1.27;margin-top:1.4svh}
+  .stage .hotspot{top:29%}.stage[data-item=brisket] .hotspot{top:34%}
+  .stage .kicker{font-size:13px}
+  .stage .choices{margin-top:1.9svh}
+  .stage .transport{bottom:4px}
+}
+@media(max-width:370px){.topTools{gap:5px}.transport .scrollHint{font-size:0}.scrollHint>span{font-size:17px}}
+@media(max-height:550px) and (orientation:landscape){
+  :root{--hdr:58px}.brand{--mark:138px;height:53px}.brand small{display:none}#brandMark{margin:0}
+  .stage .headline,.stage[data-item] .headline{font-size:min(7.3vw,11.4svh)}
+  .stage .copy{top:50%;width:57vw}.stage .kicker,.stage .copy p{display:none}
+  .stage .choices{margin-top:14px}
+  .stage .mainCta,.stage .finale .btn{font-size:14px;min-height:43px;padding:10px 14px}
+  .stage .hotspot{bottom:35%;right:6%}
+  .stage .transport{bottom:2px;gap:8px}
+  .transport .scrollHint{font-size:0}
+  .transport .stop{min-width:0}
+  .stage .finale h2{font-size:9.6svh}.stage .finale p{font-size:14px;margin:12px 0}
+}
+body .toast{top:calc(var(--hdr) + 10px);bottom:auto;transform:translate(-50%,-12px)}
+body .toast.show{transform:translate(-50%,0)}

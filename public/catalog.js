@@ -1,4 +1,4 @@
-/* VUURPOST · Demogegevens, te vervangen door het actuele assortiment. */
+/* rookgoed. | Bedragen in eurocenten, porties in gram. */
 (function(root){
   const menu = [
     ['brisket','Brisket',1695,250,'Runderborst met een donkere peperkorst en een diep rokerige smaak. In dikke plakken gesneden.', 'mac'],
@@ -14,9 +14,10 @@
   ];
   const products=menu.map(([id,name,price,weight,description,pair])=>({
     id,name,price,weight,description,pair,category:pair?'meat':'side',
-    stock:id==='tomahawk'?4:25, image:'assets/'+id+'.webp',
+    group:({brisket:'meat',tomahawk:'meat',ribs:'ribs'})[id] || (pair?'pulled':'side'),
+    stock:25, image:'assets/'+id+'.webp',
     portrait:'assets/'+id+'-m.webp',bowl:'assets/bowl-'+id+'.webp',
-    allergens:'Nog niet bevestigd door de keuken. De demo is niet geschikt voor allergieadvies.',
+    allergens:'Heb je een allergie? Vraag vóór je bestelt de ingrediënten en allergenen van dit gerecht op bij onze keuken.',
     heat:'', minutes:null, utensils:null
   }));
   const euro=new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'});

@@ -1,6 +1,6 @@
-/* Vuurpost • scroll-world. Een scrollpositie voor beelden, productinformatie en bediening.
+/* rookgoed. • scroll-world. Een scrollpositie voor beelden, productinformatie en bediening.
    Geen videodownload tenzij voor het gekozen formaat een reeks is ingesteld. */
-window.createStory = function({products, icon, amount, openProduct, add, goMenu}) {
+window.createStory = function({products, icon, openProduct, add, goMenu, brand}) {
   const q = s=>document.querySelector('#story '+s);
   const el=document.getElementById('story'), stage=q('.stage'), images=q('.pictures'), copy=q('.copy');
   const hotspot=q('.hotspot'), finish=q('.finale'), word=q('.ink-word'), embers=q('#embers');
@@ -12,7 +12,7 @@ window.createStory = function({products, icon, amount, openProduct, add, goMenu}
   const photosOnly=()=>reduced.matches||saveData;
   // Tijdlijn uitgedrukt in schermhoogtes. De vier sides delen hun hoofdstuk met het vlees.
   const keyframes=[
-    ['brisket',0,0,'Uren in de rook.','Bij jou op tafel.'],
+    ['brisket',0,0,'Geduld','proef je.'],
     ['pork',1,1,'Pulled','Pork.'],
     ['mac',1,1.76,'Mac &','Cheese.'],
     ['beef',2,2.50,'Pulled','Beef.'],
@@ -23,7 +23,7 @@ window.createStory = function({products, icon, amount, openProduct, add, goMenu}
     ['beans',4,6.26,'Baked','Beans.'],
     ['tomahawk',5,7,'Tomahawk.','']
   ].map(([id,ch,at,a,b],idx)=>({id,ch,at,a,b,idx,product:products.find(p=>p.id===id)}));
-  const chapters=keyframes.filter(k=>k.product.category==='meat');
+  const chapters=keyframes;
   const media=window.VP_FILMS||[]; // De zes openingsbeelden blijven beschikbaar als de film niet kan laden.
   const sceneMap=new Map();
   const end=7.98;
@@ -38,14 +38,14 @@ window.createStory = function({products, icon, amount, openProduct, add, goMenu}
   let pictureCache='';
   function init() {
     el.hidden=false;
-    q('.stops').innerHTML=chapters.map(k=>'<button class="stop" aria-label="Naar '+k.product.name+'" data-jump="'+k.idx+'"><img alt="" src="'+k.product.image+'"><span>'+k.product.name+'</span></button>').join('');
+    q('.stops').innerHTML=chapters.map(k=>'<button class="stop" aria-label="Naar '+k.product.name+'" data-jump="'+k.idx+'"><span>'+k.product.name+'</span></button>').join('');
     for(const node of q('.stops').children) node.onclick=()=>jump(+node.dataset.jump);
     progress.className='scrollProgress';
     progress.setAttribute('aria-hidden','true');
     stops.append(progress);
     q('.scrollHint').onclick=()=>jump(Math.min(keyframes.length-1,stop+1));
     for (let b of q('.arrows').querySelectorAll('button')){
-      b.onclick=()=>jump(chapters[((targetChapter??keyframes[stop].ch)+Number(b.dataset.step)+6)%6].idx);
+      b.onclick=()=>jump(chapters[((targetChapter??keyframes[stop].idx)+Number(b.dataset.step)+chapters.length)%chapters.length].idx);
     }
     let held;
     hotspot.addEventListener('pointerdown',()=>{held=stop;penDown=true});
@@ -72,7 +72,7 @@ window.createStory = function({products, icon, amount, openProduct, add, goMenu}
   }
   function jump(idx){
     const y=el.offsetTop+keyframes[idx].at*height;
-    targetChapter=keyframes[idx].ch;
+    targetChapter=keyframes[idx].idx;
     scrollTo({top:y,behavior:photosOnly()?'instant':'smooth'});
     queue();
   }
@@ -219,26 +219,25 @@ window.createStory = function({products, icon, amount, openProduct, add, goMenu}
   function show(k) {
     const p=k.product;
     stop=k.idx;
-    q('.meter strong').textContent=String(k.ch+1).padStart(2,'0');
-    if(stops.children[k.ch].getAttribute('aria-current')!=='true'){
-      chapters.forEach((_,i)=>stops.children[i].setAttribute('aria-current',String(i===k.ch)));
+    q('.meter strong').textContent=String(k.idx+1).padStart(2,'0');
+    if(stops.children[k.idx].getAttribute('aria-current')!=='true'){
+      chapters.forEach((_,i)=>stops.children[i].setAttribute('aria-current',String(i===k.idx)));
     }
     stage.dataset.item=p.id;
     if(!k.idx){copy.innerHTML=intro}
     else {
-      const first=p.category==='side'?'Bijgerecht':'Low & slow BBQ';
-      const secondary=k.idx===9?'Stel je BBQ samen':'Alle gerechten';
-      const pair=p.pair&&p.id!=='tomahawk'?'<button class="sideLink" data-detail="'+p.pair+'">Erbij · '+products.find(x=>x.id===p.pair).name+'</button>':'';
+      const first=p.category==='side'?'Bijgerecht':'Uit de smoker';
+      const secondary='Alle gerechten';
       copy.innerHTML='<div class="kicker"><b></b><span>'+first+'</span><em></em><span>'+p.weight+' g</span></div>'+
-        '<h1 class="headline worn"><span>'+k.a+'</span><span>'+k.b+'</span></h1><p>'+p.description+'</p>'+
-        '<div class="choices"><button class="btn mainCta" data-add="'+p.id+'">Toevoegen · '+VP.money(p.price)+' '+icon('plus')+'</button>'+
-        '<a href="#bestellen" data-menu class="secondary">'+secondary+' '+icon('arrow-right')+'</a></div>'+pair;
+        '<h1 class="headline">'+[k.a,k.b].filter(Boolean).map(line=>'<span>'+line.replace(/\.$/,'<i class="ember-end" aria-hidden="true"></i>')+'</span>').join('')+'</h1><p>'+p.description+'</p>'+
+        '<div class="choices"><button class="btn mainCta" data-add="'+p.id+'">Voeg toe · '+VP.money(p.price)+' '+icon('plus')+'</button>'+
+        '<a href="#bestellen" data-menu class="secondary">'+secondary+' '+icon('arrow-right')+'</a></div>';
     }
     q('.dishLabel span').textContent=p.name;
     q('.dishLabel small').textContent=p.weight+' g  ·  '+VP.money(p.price);
     q('.dishLabel').setAttribute('aria-label','Bekijk '+p.name+', '+p.weight+' gram, '+VP.money(p.price));
     q('.spotAdd').setAttribute('aria-label',p.name+' toevoegen');
-    if(k.idx===9){q('.scrollHint').lastChild.textContent='Stel je BBQ samen';q('.scrollHint').onclick=goMenu}
+    if(k.idx===9){q('.scrollHint').lastChild.textContent='Stel je box samen';q('.scrollHint').onclick=goMenu}
     else {q('.scrollHint').lastChild.textContent='Scroll door het menu';q('.scrollHint').onclick=()=>jump(stop+1)}
   }
   function paintPhotos(i,a,b,s,active){
@@ -330,6 +329,7 @@ window.createStory = function({products, icon, amount, openProduct, add, goMenu}
     const strength=lite?0:4*s*(1-s);
     // Laat bij stilstand de bestelknop ook midden in een overgang terugkomen.
     const travel=strength*mix(clamp(energy*4));
+    brand.track(t,active.id,final);
     const shift=(s<.5?s:s-1)*travel;
     const visible=(1-mix(clamp((travel-.08)/.83)))*(1-final);
     copy.style.transform='translate3d('+(-shift*25)+'%,'+(-shift*32)+'px,0)';
@@ -353,11 +353,11 @@ window.createStory = function({products, icon, amount, openProduct, add, goMenu}
     }
     const opacity=mix(clamp((travel-.48)/.52));
     if(opacity){
-      if(word.textContent!==b.product.name)word.textContent=b.product.name;
+      if(word.textContent!==active.product.name)word.textContent=active.product.name;
       word.style.transform='translate3d('+((.5-s)*66)+'%,-50%,0) rotate(-4deg) scale('+(1.07-.14*s)+')';
     }
-    word.style.opacity=opacity.toFixed(3);
-    progress.style.transform='scaleX('+(t/end).toFixed(5)+')';
+    word.style.opacity=(opacity*.45).toFixed(3);
+    progress.style.transform='scaleX('+(.05+.95*t/end).toFixed(5)+')';
     embers.style.transform=lite?'':'translate3d(0,'+(-t*1.6).toFixed(2)+'%,0)';
   }
   // De browser animeert alleen de kleine vonken. Geen groot canvas per beeld.

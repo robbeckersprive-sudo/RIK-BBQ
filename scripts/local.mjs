@@ -3,7 +3,6 @@ import { createReadStream } from 'node:fs'
 import { realpath, stat } from 'node:fs/promises'
 import { extname, join, sep } from 'node:path'
 import { pipeline } from 'node:stream/promises'
-import demoOrder from '../api/demo-order.mjs'
 
 const root = await realpath(new URL('../public/', import.meta.url))
 const port = Number(process.env.PORT || 4188)
@@ -71,7 +70,6 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json' })
       return res.end(JSON.stringify({ configured: false, loggedIn: false }))
     }
-    if (pathname === '/api/demo-order') return await demoOrder(req, res)
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' })
       return res.end()
@@ -84,5 +82,5 @@ const server = createServer(async (req, res) => {
   }
 })
 server.listen(port, '127.0.0.1', () => {
-  console.log('Vuurpost demo op http://127.0.0.1:' + server.address().port)
+  console.log('rookgoed. op http://127.0.0.1:' + server.address().port)
 })

@@ -1,8 +1,8 @@
-# Vuurpost · RIK BBQ
+# rookgoed. · RIK BBQ
 
 [Winkel](https://rik-bbq.vercel.app/) · [Box samenstellen](https://rik-bbq.vercel.app/bestellen) · [Filmstudio](https://rik-bbq.vercel.app/studio) · [Montagehandleiding](film/LEESMIJ.md)
 
-De demo combineert tien gerechten, een scrollverhaal in zes hoofdstukken en een bestelroute met testbetaling. De winkel kiest één doorlopende film voor de schermverhouding. Bij verminderde beweging, databesparing of een videofout blijven de gerechten via productfoto’s bereikbaar. De filmstudio hoort bij dezelfde Vercel-app. Winkelbezoekers kunnen geen renders starten.
+De winkel combineert tien gerechten, een scrollverhaal in zes hoofdstukken en een aanvraag per e-mail. De winkel kiest één doorlopende film voor de schermverhouding. Bij verminderde beweging, databesparing of een videofout blijven de gerechten via productfoto’s bereikbaar. De filmstudio hoort bij dezelfde Vercel-app. Winkelbezoekers kunnen geen renders starten.
 
 ## Scrollspeler
 
@@ -12,7 +12,7 @@ De demo combineert tien gerechten, een scrollverhaal in zes hoofdstukken en een 
 
 ## Studio activeren op Vercel
 
-De repository bevat de build en routes in `vercel.json`. Gebruik de projectroot met framework **Other**. De website en de testkassa werken ook zonder studio-instellingen.
+De repository bevat de build en routes in `vercel.json`. Gebruik de projectroot met framework **Other**. De website en de bestelmail werken ook zonder studio-instellingen.
 
 1. Maak voor deze studio een aparte persistente **Upstash Redis**-database met uitgeschakelde automatische verwijdering bij een volle database. Gebruik één primaire regio. Bewaar de database tussen deployments. De boekhouding van de gereserveerde credits staat hierin.
 2. Open **Settings → Environment Variables** van het project `rik-bbq`. Stel de volgende waarden uitsluitend in voor **Production**. Markeer de drie geheimen als sensitive. Zet nooit wachtwoorden, sleutels of exports in Git, chat of frontendcode.
@@ -71,8 +71,10 @@ npm start
 
 `public/` bevat de site en de studio-interface. De build kopieert deze naar `dist/`. De serverfuncties staan in `api/`, de private modules in `lib/`. Lettertype- en pictogramlicenties staan bij de bestanden in `public/assets/`.
 
-## Voor de eerste echte bestelling
+## Bestelaanvragen
 
-Vuurpost is een werknaam. Test met postcode **1234 AB** en gebruik fictieve klantgegevens. **9999 ZZ** valt buiten het testgebied. De kassa verstuurt de postcode, productregels, het gekozen tijdvak, een testreferentie, het bedrag en het testscenario. Naam en straatadres blijven in de browser. De server verifieert de gegevens met voorbeeldprijzen en voorraad. Er vindt geen betaling, reservering, e-mail of bezorging plaats.
+De klant controleert de inhoud van de box, opent een vooringevulde e-mail en verstuurt die zelf. Ook kopiëren is mogelijk. De shop int geen betaling en bevestigt geen bezorgmoment. Controleer het bedrag, de porties, de beschikbaarheid, de allergenen en de bezorgkosten voordat je een aanvraag bevestigt.
 
-Vervang voor verkoop de voorbeeldgegevens door bevestigde porties, prijzen, allergenen, bewaar- en opwarminstructies per gerecht en werkelijke bezorggebieden en tijdvakken. Sluit een betaalprovider, orderopslag, voorraadbeheer, bevestigingen en bezorging aan. Controleer bedrijfsgegevens, voorwaarden en privacyinformatie. De demo vraagt zoekmachines de site niet te indexeren.
+## Identiteit
+
+De SVG-component in public/rookgoed.js en de koppeling in public/identity.js gebruiken dezelfde tijdlijn als de scrollfilm. Bij een nieuwe montage blijven de productcodes en tijdstippen in story.js en films.js leidend. De onderdelen van de huisstijl staan in public/assets.
