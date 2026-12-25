@@ -1,0 +1,382 @@
+/* De werkbank */
+
+#bestellen{background:#151310;padding-block:clamp(34px,4vw,82px) 90px;overflow-x:clip}
+body.menuRoute #bestellen{padding-top:calc(var(--hdr) + clamp(24px,3vw,54px))}
+#bestellen .market{
+  display:grid;grid-template-columns:minmax(0,1.56fr) minmax(365px,1fr);
+  gap:0 clamp(40px,5vw,99px);grid-template-rows:auto 1fr;
+  grid-template-areas:"head box" "cards box";align-items:start;isolation:isolate
+}
+#bestellen .shopHead{display:block;grid-area:head;margin:0 0 25px}
+.menuLead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.pitTips{display:flex;gap:6px;align-items:center;min-height:44px;margin-block:-12px;font-size:14px;letter-spacing:-.02em;font-weight:650}
+.pitTips svg{color:var(--orange);width:18px}
+.pitTips:hover{color:#ffa989}
+#bestellen .eyebrow{margin:0}
+.skipFeast,.chooseLead{display:none}
+#shop-title{font-size:clamp(49px,4.92vw,89px);max-width:100%;text-wrap:initial}
+#bestellen .deliveryLine{font-size:clamp(16px,1.24vw,20px);margin-top:15px}
+.leftShop{grid-area:cards;min-width:0}
+#bestellen .filters{gap:6px;margin-bottom:23px}
+#bestellen .filters button{font-size:clamp(14px,1.03vw,17px);padding:8px clamp(13px,1.1vw,22px)}
+#dishes{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(16px,1.6vw,32px)}
+#dishes .dishCard{
+  position:relative;display:grid;align-content:end;grid-template-rows:auto auto auto;
+  grid-template-columns:100%;padding:clamp(16px,1.55vw,28px);isolation:isolate;
+  border-radius:19px;border:none;aspect-ratio:1.04;background:#231911;
+  box-shadow:0 0 0 1px #fff1db20;transition:box-shadow .3s
+}
+#dishes .dishCard.picked{box-shadow:0 0 0 2px var(--orange)}
+#dishes .dishPhoto{
+  grid-area:auto;position:absolute;inset:0;z-index:-1;outline-offset:2px;height:100%;
+  aspect-ratio:auto;border-radius:inherit
+}
+#dishes .picked .dishPhoto:not(:focus-visible){outline:none}
+#dishes .dishPhoto::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 36%,#11090525 47%,#110a06dd 72%,#140d09 100%)
+}
+#dishes .dishPhoto img{transition:transform .75s cubic-bezier(.15,.55,.3,1)}
+#dishes .dishType,#dishes .dishCard h3,#dishes .dishPrice{grid-area:auto;margin:0;pointer-events:none}
+#dishes .dishType{font-size:13px;color:#ff906c;text-shadow:0 1px 5px #150c07}
+#bestellen #dishes .dishCard h3{margin:5px 0 12px;font-size:clamp(25px,2.4vw,42px);line-height:1.04}
+#dishes .dishPrice{display:flex;border:0;padding:0;gap:6px;flex-wrap:nowrap}
+#dishes .dishPick{pointer-events:auto}
+#dishes .dishPrice span{font-size:clamp(18px,1.45vw,24px);gap:8px}
+#dishes .dishPrice span b{font-size:14px;color:#e8dbcc}
+#dishes .dishPrice b::after{margin-left:8px}
+#dishes .dishPick{flex-direction:row;margin:0}
+#dishes .dishPick b{font-size:16px}
+#dishes .dishCard button{scroll-margin-block:calc(var(--hdr) + 10px) 100px}
+#dishes .dishCard:not(.picked) .plusBtn:hover{transform:rotate(90deg)}
+@media(hover:hover){
+  #dishes .dishCard:hover .dishPhoto img{transform:scale(1.055)}
+}
+
+/* Schalen op bakpapier */
+#bestellen .boxPreview{
+  --bench:clamp(252px,min(31vw,100svh - var(--hdr) - 392px),555px);
+  --pad:clamp(17px,1.65vw,28px);
+  grid-area:box;position:sticky;top:calc(var(--hdr) + 20px);
+  border:0;background:transparent;color:var(--ink);padding:0;margin:0;overflow:visible;
+  max-height:none;align-self:start;min-width:0
+}
+.feastScene{
+  display:grid;place-items:center;position:relative;isolation:isolate;
+  height:calc(var(--bench) + 32px);border-radius:24px;
+}
+.feastScene::before{
+  content:"";position:absolute;inset:-22% -15% -40%;pointer-events:none;z-index:-2;
+  background:radial-gradient(closest-side,#ae653c52,#a5572822 56%,transparent)
+}
+.feastScene::after{
+  content:"";position:absolute;inset:-17% -13% -30%;pointer-events:none;z-index:-1;
+  background:url(assets/brisket.webp) 60% center/cover;
+  filter:brightness(.34) saturate(.58);opacity:.74;
+  mask-image:radial-gradient(closest-side,#000 43%,#0007 78%,transparent)
+}
+.unbox{
+  position:relative;width:min(81%,var(--bench));aspect-ratio:1;
+  rotate:5deg;filter:drop-shadow(0 13px 10px #0f0705a8) drop-shadow(0 3px 1px #0d0704ac);
+}
+.unbox::before{
+  content:"";position:absolute;inset:0;background:url(assets/tray.webp) center 46% /117.2% auto;
+  clip-path:polygon(2% 2%,98.3% 2%,100% 97%,99% 99.1%,1% 99.2%,0 98%);
+}
+.unbox #tray{
+  display:block;position:absolute;inset:9% 7% 7%;margin:0;padding:0;width:auto;height:auto;
+  max-height:none;aspect-ratio:auto;border:0;overflow:visible
+}
+#tray [data-plate]{
+  position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:15%;line-height:1;
+  transition:width .34s;min-width:36px
+}
+#tray [data-plate] img{
+  rotate:var(--tilt);display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
+  transition:rotate .35s,transform .33s,filter .33s;filter:drop-shadow(1px 4px 3px #370f036b)
+}
+#tray [data-plate] b{
+  position:absolute;bottom:6%;right:4%;font-size:clamp(12px,.98vw,17px);rotate:-5deg;
+  background:var(--ink);color:var(--cream);padding:.31em .42em;border-radius:6px;box-shadow:0 2px 6px #130a0855
+}
+#tray [data-plate] span{
+  display:none;position:absolute;bottom:92%;left:50%;transform:translateX(-50%) rotate(-5deg);
+  padding:10px 12px;white-space:nowrap;font-size:14px;letter-spacing:-.02em;font-weight:690;
+  background:var(--ink);color:var(--cream);border-radius:8px;pointer-events:none
+}
+#tray .labelLeft b{left:4%;right:auto}
+#tray .labelLeft span{left:75%}
+#tray .labelRight span{left:25%}
+@media (hover:hover){
+  #tray [data-plate]:hover{z-index:2}
+  #tray [data-plate]:hover img{transform:translateY(-3%) scale(1.08);rotate:0deg;filter:drop-shadow(0 8px 8px #2c0f0366)}
+  #tray [data-plate]:hover span{display:block}
+}
+#tray [data-plate]:focus-visible{z-index:2}
+#tray [data-plate]:focus-visible span{display:block}
+.seal{width:24%;position:absolute;right:-5%;top:-3%;rotate:13deg;pointer-events:none;
+  color:var(--orange);filter:drop-shadow(1px 3px 2px #55190055)}
+.seal text{font:700 13.5px Barlow,sans-serif;letter-spacing:1.75px}
+.recipeArrows{position:absolute;inset:auto -3%;display:flex;justify-content:space-between;pointer-events:none}
+.recipeArrows button{
+  display:grid;place-items:center;pointer-events:auto;border-radius:50%;
+  border:1px solid #fff1db94;background:#16110ddb;color:var(--cream);height:46px;width:46px;transition:background .22s,color .22s
+}
+.recipeArrows button:hover{background:var(--cream);color:var(--ink)}
+.suggestion .feastScene,.suggestion #tray button{touch-action:pan-y pinch-zoom}
+.showReceipt .unbox{visibility:hidden}
+.orderSlip{
+  background:var(--cream);box-shadow:0 7px 30px #10090570;border-radius:7px;
+  position:absolute;inset:0 2% 12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  padding:6px var(--pad) 12px
+}
+.slipHead,.ticketTop,.editFeast,.slipHead button{display:flex;align-items:center;justify-content:space-between}
+.slipHead button{height:44px;width:44px;justify-content:center;margin-right:-10px}
+.slipHead img{width:115px;height:auto}
+.slipHead .slipRange{gap:4px;width:auto;padding-inline:5px;font-weight:720;font-size:13px;color:#903718;margin-left:auto;margin-right:0}
+.slipHead .slipRange svg{width:16px}
+.slipHead .slipRange:hover{text-decoration:underline}
+.slipHead .slipRange:not([hidden])~button{margin-left:5px}
+.orderSlip #selections{max-height:none;overscroll-behavior:contain}
+.slipHead button:focus-visible{outline-offset:-4px}
+.orderSlip .entry{padding-block:7px}
+.orderSlip .entry strong{font-size:14px}
+.orderSlip .entry small{font-size:12px}
+.slipWeight{font-size:14px;font-weight:740;text-align:right;padding-top:8px;border-top:1px dashed var(--rule)}
+@media(min-width:961px){
+  body:has(.showReceipt) .toast{left:var(--edge);right:auto;top:auto;bottom:22px}
+}
+
+/* De afgescheurde bestelbon */
+.ticket{
+  position:relative;background:var(--cream);border-radius:13px;padding:var(--pad);
+  box-shadow:0 14px 30px #0d090550;line-height:1.25
+}
+.ticket::after{
+  content:"";position:absolute;inset:auto 10px -5px;height:7px;
+  background:conic-gradient(from 315deg at 50% 100%,var(--cream) 90deg,transparent 90deg) 0 0/14px 7px
+}
+.ticketTop{gap:10px}
+#amount,.recipeNumber,.chooseLead span{
+  font:700 14px/1.1 Barlow,sans-serif;letter-spacing:.1em;color:#9e371c;text-transform:uppercase
+}
+.recipeNumber{font-size:17px;color:#745948}
+#bestellen #mixName{font-size:clamp(26px,2.2vw,40px);margin-top:5px}
+.recipeContents{font-size:15px;letter-spacing:-.022em;color:#554132;margin:9px 0 15px;line-height:1.35}
+.editFeast{font-size:14px;font-weight:760;gap:5px;min-height:44px}
+.editFeast:hover{color:#932a14}
+.ticket .heads{position:relative;border-top:1px dashed #653f265c;padding-top:14px;margin:0}
+.ticket .heads::before,.ticket .heads::after{
+  position:absolute;content:"";height:16px;width:16px;border-radius:50%;
+  background:var(--ink);top:-8px;left:calc(-1 * var(--pad) - 8px)
+}
+.ticket .heads::after{left:auto;right:calc(-1 * var(--pad) - 8px)}
+.ticket .perGuest{font-size:14px;margin:3px 0 0;letter-spacing:-.02em}
+.ticket .goCart{margin-top:16px;padding:12px 17px;font-size:17px}
+.ticket .goCart .icon{width:20px}
+.ticket .goCart:active{transform:scale(.986)}
+@media(min-width:961px) and (max-width:1190px){
+  #bestellen .market{column-gap:35px}
+  #bestellen .filters button{padding-inline:10px;font-size:13px}
+  #dishes .dishPrice span{flex-wrap:wrap;gap:3px;line-height:1.15}
+  #dishes .picked .dishPrice span b{width:100%}
+  #dishes .picked .dishPrice span b::after{content:none}
+  #dishes .dishCard{aspect-ratio:.86}
+  #dishes .dishType{font-size:12px}
+}
+@media(min-width:961px) and (max-height:820px){
+  #bestellen .boxPreview{--pad:16px;--bench:clamp(190px,100svh - var(--hdr) - 338px,34vw);top:calc(var(--hdr) + 10px)}
+  .ticket .recipeContents{font-size:14px;margin:6px 0 11px}
+  .ticket .heads{padding-top:10px}
+  .ticket .goCart{margin-top:10px;min-height:48px}
+  #bestellen #mixName{font-size:26px}
+  body.menuRoute #bestellen{padding-top:calc(var(--hdr) + 16px)}
+  #bestellen .shopHead{margin:10px 0 20px}
+  #bestellen .deliveryLine{margin-top:10px}
+  #bestellen .menuLead{margin-bottom:10px}
+}
+@media(min-width:961px) and (max-height:620px){
+  #bestellen .boxPreview{--bench:180px;position:relative;top:0}
+}
+
+/* Telefoon en tablet */
+@media(max-width:960px){
+  #bestellen .market{grid-template-columns:100%;grid-template-areas:"head" "box" "cards";grid-template-rows:auto auto 1fr}
+  body.menuRoute #bestellen{padding-top:calc(var(--hdr) + 12px)}
+  #bestellen .shopHead{margin:0 auto 6px;width:100%;max-width:670px}
+  .menuLead{margin:11px 0}
+  .pitTips{font-size:13px;gap:4px}
+  #bestellen .menuLead .eyebrow{display:flex;font-size:13px;gap:8px}
+  #bestellen .eyebrow::before{width:20px}
+  #shop-title{font-size:clamp(30px,9.95vw,62px);white-space:nowrap;line-height:1.04}
+  #bestellen .deliveryLine{display:none}
+  .skipFeast{display:flex;align-items:center;gap:9px;min-height:44px;font-size:clamp(23px,6.1vw,30px);letter-spacing:-.05em;font-weight:815}
+  .skipFeast .icon{width:22px;color:var(--orange)}
+  #bestellen .boxPreview{
+    position:relative;top:0;justify-self:center;width:100%;max-width:670px;
+    --bench:clamp(214px,min(65vw,34svh),330px);--pad:16px
+  }
+  .feastScene{height:calc(var(--bench) + 28px)}
+  .unbox{width:min(76%,var(--bench))}
+  .recipeArrows{inset-inline:-2.7%}
+  .recipeArrows button{width:44px;height:44px}
+  #bestellen #mixName{font-size:clamp(23px,6.1vw,30px);margin-top:3px}
+  .ticket .recipeContents{font-size:14px;margin:6px 0 11px;text-wrap:pretty}
+  .heads strong{font-size:15px}
+  .ticket .perGuest{font-size:13px;line-height:1.25}
+  .ticket .heads{gap:4px;padding-top:10px}
+  .ticket .goCart{font-size:16px;margin-top:12px;min-height:50px;padding:12px 15px;gap:7px}
+  #amount{font-size:13px}
+  .recipeNumber{font-size:15px}
+  .chooseLead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .chooseLead span{color:var(--type-accent);font-size:13px}
+  #bestellen .leftShop{margin-top:22px}
+  #bestellen .filters{margin-inline:calc(-1 * var(--edge));padding-inline:var(--edge);overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin-bottom:16px}
+  #bestellen .filters button{flex:none;padding-inline:14px}
+  #bestellen .filters button:focus-visible{outline-offset:-3px}
+  #bestellen #dishes{gap:16px}
+  #dishes .dishCard{padding:18px}
+  #bestellen #dishes .dishCard h3{font-size:clamp(24px,4.2vw,34px);margin:4px 0 10px}
+  #bestellen .leftShop button{scroll-margin-block:calc(var(--hdr) + 5px) 100px}
+  .mobileBox{
+    display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--cream);
+    left:50%;right:auto;translate:-50% 0;width:min(94vw,530px);padding:7px;
+    border-radius:17px;box-shadow:0 6px 28px #100905ac,0 0 0 1px #15131038;color:var(--ink);
+    animation:dockIn .35s cubic-bezier(.15,.83,.3,1)
+  }
+  .pocketBox{
+    flex:auto;display:flex;align-items:center;min-height:48px;line-height:1.1;
+    gap:10px;padding:0 7px;text-align:left;font-size:13px;letter-spacing:-.02em
+  }
+  .pocketBox strong{display:block;font-size:16px;margin-top:2px}
+  .pocketBox i{display:flex;align-items:center}
+  .pocketBox img{
+    width:clamp(34px,10vw,46px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(1px 2px 2px #35140266);rotate:-5deg
+  }
+  .pocketBox img+img{margin-left:-17px;rotate:7deg}
+  .pocketBox svg{margin-left:auto}
+  .mobileBox .btn{min-height:48px;gap:8px;letter-spacing:-.025em;font-size:15px;padding:12px 14px}
+  .mobileBox .btn .icon{width:18px}
+  @keyframes dockIn{from{transform:translateY(12px);opacity:0}}
+  .orderSlip{inset:0 0 8px;padding-block:2px 6px}
+  .orderSlip .entry{padding-block:1px}
+  .orderSlip .entry small{margin:0}
+  .orderSlip .entry .stepper{height:44px}
+  .orderSlip .entry .stepper button{width:44px}
+  .orderSlip .slipWeight{padding-top:5px}
+  #tray [data-plate] span{font-size:12px}
+}
+@media(max-width:620px){
+  #bestellen #dishes{grid-template-columns:100%;gap:13px}
+  #dishes .dishCard{aspect-ratio:2.05;padding:15px 17px;border-radius:15px;align-content:end}
+  #dishes .dishPhoto img{object-position:70% 43%}
+  #dishes .dishPhoto::after{background:linear-gradient(65deg,#120b07e3,transparent 80%),linear-gradient(180deg,transparent 30%,#120c084d 65%,#110905ea)}
+  #dishes .dishType{font-size:12px}
+  #bestellen #dishes .dishCard h3{font-size:clamp(26px,7vw,34px);margin:4px 0 3px}
+  #bestellen .dishPrice span{font-size:19px;gap:8px;flex-wrap:nowrap}
+  #bestellen .dishPrice span b{font-size:14px}
+  #dishes .dishPrice .dishPick{grid-area:auto;margin:0}
+  .ticket .recipeContents{min-height:2.65em}
+}
+@media(max-width:374px){
+  #bestellen .boxPreview{--pad:13px;--bench:196px}
+  .ticket .perGuest{font-size:12px}
+  .ticket .heads strong{font-size:14px}
+  .ticket .goCart{padding-inline:12px;font-size:15px}
+  .ticket .stepper span{min-width:16px}
+  .ticket .recipeContents{font-size:13px}
+  .recipeArrows{inset-inline:-4%}
+  .pocketBox{gap:6px;font-size:12px;padding-inline:2px 5px}
+  .pocketBox strong{font-size:14px}
+  .mobileBox .btn{gap:4px;font-size:14px;padding-inline:9px}
+  .pocketBox img+img{margin-left:-21px}
+}
+@media(min-width:621px) and (max-width:960px){
+  #bestellen .boxPreview{display:grid;align-items:center;grid-template-columns:46% minmax(0,1fr);gap:10px;--bench:225px;--pad:14px}
+  .recipeArrows{inset-inline:-5px}
+  .ticket .goCart{font-size:15px}
+  #bestellen #mixName{font-size:23px}
+  #dishes .dishCard{aspect-ratio:1}
+}
+@media(max-width:960px) and (max-height:510px){
+  .mobileBox{bottom:4px;width:min(94vw,410px);padding:4px 5px}
+  .mobileBox .btn,.pocketBox{min-height:44px}
+  #dishes .dishCard{aspect-ratio:auto;min-height:166px}
+  #bestellen:not(.hasBox) .menuLead{display:none}
+  #shop-title{font-size:36px}
+  #bestellen .boxPreview{--bench:182px}
+  .recipeArrows{inset-inline:-10px}
+  #bestellen .filters{margin-bottom:8px}
+  .ticket .recipeContents{font-size:13px}
+}
+@media(max-width:620px) and (max-height:700px){
+  #bestellen .menuLead{margin:3px 0 7px}
+  #bestellen .boxPreview{--bench:max(168px,min(58vw,31svh));--pad:12px}
+  .ticket .heads{padding-top:7px}
+  .ticket .goCart{margin-top:8px;min-height:46px}
+  .ticket .recipeContents{margin-block:5px 9px}
+  .feastScene{height:calc(var(--bench) + 21px)}
+  .showReceipt .feastScene{height:max(230px,var(--bench))}
+  .ticket .perGuest{font-size:12px}
+  .ticket .heads strong{font-size:14px}
+  #bestellen .leftShop{margin-top:13px}
+}
+@media(max-width:370px){
+  .slipHead img{width:94px}
+  #bestellen .menuLead .eyebrow{letter-spacing:.06em;font-size:12px}
+  #bestellen .menuLead .eyebrow::before{display:none}
+  #bestellen #mixName{font-size:21px}
+  .ticket .editFeast{font-size:13px;white-space:nowrap}
+  .ticket .goCart{font-size:14px;gap:5px}
+}
+@media(max-width:374px) and (max-height:610px){
+  #bestellen .boxPreview{--bench:151px}
+  body.menuRoute #bestellen{padding-top:calc(var(--hdr) + 6px)}
+  #bestellen .menuLead{margin:2px 0 4px}
+  #bestellen .leftShop{margin-top:8px}
+  .skipFeast{font-size:20px}
+}
+@media(max-width:380px){
+  #bestellen .showReceipt .feastScene{height:205px}
+  #selections .entry{min-height:0;padding:4px 0}
+  #selections .entry strong{font-size:13px}
+  #selections .entry .stepper span{min-width:16px}
+  #selections .entry small{font-size:11px}
+}
+@media(max-width:960px){
+  .ticketTop{min-height:48px}
+  .ticket .editFeast{margin-block:-4px}
+}
+
+/* In het overzicht vouwen de twee kartonnen flappen over de gekozen gerechten. */
+.vo .vo-main{position:relative}
+.parcel{
+  position:absolute;top:clamp(10px,3.8vh,38px);right:calc(var(--vo-gap) + 6px);
+  width:clamp(75px,21%,108px);aspect-ratio:1.28;rotate:7deg;
+  background:#cc9960 url(assets/tray.webp) center/120% 120%;
+  box-shadow:0 5px 0 #80522d,0 9px 14px #0007;border-radius:3px;perspective:240px
+}
+.parcel div{position:absolute;inset:5%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center}
+.parcel div img{width:50%;height:50%;object-fit:contain}
+.parcel div img:only-child{width:85%;height:85%}
+.parcel i{
+  position:absolute;inset:0 0 50%;background:#c2915c url(assets/tray.webp) center/180% 310%;
+  background-blend-mode:soft-light;box-shadow:inset 0 -1px 1px #7f512c,0 1px #6b4326;
+  transform-origin:top;border-radius:2px
+}
+.parcel i+i{inset:50% 0 0;transform-origin:bottom;background-position:60% 70%;box-shadow:inset 0 1px 1px #815539}
+.parcel>img{position:absolute;width:78%;left:11%;top:19%;height:auto;mix-blend-mode:multiply}
+.parcel::after{
+  content:"";position:absolute;inset:auto -3% 15% 57%;height:33%;rotate:-18deg;
+  background:var(--orange) url(assets/brand.svg) center/auto 74% no-repeat;
+  box-shadow:0 2px 3px #5226095e
+}
+@media(prefers-reduced-motion:no-preference){
+  .packing .parcel i{animation:foldBox .54s .32s cubic-bezier(.15,.76,.14,1) backwards}
+  .packing .parcel i+i{animation-delay:.45s}
+  .packing .parcel>img,.packing .parcel::after{animation:sealBox .35s .83s cubic-bezier(.24,.91,.35,1.3) backwards}
+  @keyframes foldBox{from{transform:rotateX(-96deg);filter:brightness(.5)}to{transform:rotateX(0);filter:brightness(1)}}
+  @keyframes sealBox{from{opacity:0;scale:1.35;translate:0 -8px}to{opacity:1;scale:1;translate:0 0}}
+}
+@media(max-height:560px){.parcel{width:74px;top:10px}}
+@media(max-height:420px){.parcel{display:none}}

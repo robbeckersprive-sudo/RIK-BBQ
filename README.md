@@ -18,6 +18,14 @@ De controle dekt onder meer schermrotatie tijdens het scrollen, de overgang naar
 
 Met `python scripts/qa-rail.py` controleer je de tien miniaturen op de voortgangslijn, wijzigingen in porties, Herstel en het bewaren van de box bij de overstap naar de menukaart. Dezelfde optionele argumenten zijn beschikbaar. Het script verstuurt geen bestellingen.
 
+## De BBQ-box samenstellen
+
+De drie voorstellen in `public/bundles.js` schalen mee met het aantal eters. De prijzen en de portiegewichten komen uit `public/catalog.js`. In een gevulde box verandert het aantal eters alleen de prijs per persoon. Een extra menu voegt de aangegeven porties toe. De knop Herstel draait die toevoeging in één keer terug.
+
+`public/feast.js` toont de schalen en de bewerkbare bon. `public/serve.js` ondersteunt slepen vanaf de foto met een muis en vanaf de plusknop op een aanraakscherm. Klikken, tikken en het toetsenbord blijven werken.
+
+`python scripts/qa-feast.py` controleert de menuvoorstellen, porties, bedragen, bewerkbon, mobiele bestelbalk en het behoud van de bestaande box. De optionele argumenten zijn de basis-URL, een map voor schermafbeeldingen en de browserengine. Deze test opent geen e-mailprogramma.
+
 ## Studio activeren op Vercel
 
 De repository bevat de build en routes in `vercel.json`. Gebruik de projectroot met framework **Other**. De website en de bestelmail werken ook zonder studio-instellingen.

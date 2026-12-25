@@ -1,0 +1,87 @@
+/* De foto blijft vrij om met een vinger over de menukaart te scrollen. */
+.dishCard .plusBtn[data-add]:enabled { touch-action: none; }
+.dishCard .plusBtn, .dishCard .dishPhoto {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.dishCard .dishPhoto img { -webkit-user-drag: none; }
+@media (hover:hover) and (pointer:fine) {
+  .dishCard .dishPhoto { cursor: grab; }
+}
+body.serving, body.serving * { cursor: grabbing; user-select: none; }
+body.serving .toast.show { opacity: 0; }
+body.serving .toast.show button { pointer-events: none; }
+/* Maak zichtbaar dat het losse gerecht in een eigen, lege box gaat. */
+.serving .suggestion.dropReady :is([data-plate], .recipeArrows),
+.serving #tray [data-plate] span { visibility: hidden; }
+.serving .suggestion.dropReady #tray::before {
+  position: absolute;
+  inset: 18%;
+  content: "";
+  background: url(assets/rookgoed-ink.svg) center / contain no-repeat;
+  mix-blend-mode: multiply;
+  opacity: .42;
+  rotate: -10deg;
+}
+.serveFloat {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  width: 140px;
+  pointer-events: none;
+  display: grid;
+  gap: 7px;
+  justify-items: center;
+  will-change: transform;
+}
+.serveFloat img {
+  width: clamp(76px,8vw,116px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 11px 9px #1e0f08a8);
+  transform: rotate(-7deg);
+}
+.serveFloat span {
+  background: var(--cream);
+  color: var(--ink);
+  padding: 8px 12px;
+  border-radius: 30px;
+  box-shadow: 0 3px 12px #10080163;
+  font: 800 13px/1.1 var(--body);
+}
+.serveFloat.landing span { background: var(--orange); }
+.serveFloat.landing img { transform: rotate(4deg) scale(.89); }
+.serving :is(.cartOpen,.feastScene).dropReady {
+  outline: 2px dashed #ffbf9e;
+  outline-offset: -3px;
+}
+.serving .cartOpen.dropReady { outline-offset: 4px; border-radius: 12px; }
+.serving :is(.cartOpen,.feastScene).dropOver {
+  outline: 3px solid var(--cream);
+  box-shadow: 0 0 24px #ff542e96;
+}
+.serving .mobileBox.dropReady::after {
+  content: "Hier in je box";
+  pointer-events: none;
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  place-items: center;
+  font: 800 17px/1.1 var(--body);
+  letter-spacing: -.025em;
+  color: var(--ink);
+  background: var(--cream);
+  border-radius: 13px;
+  border: 2px dashed #7e452f;
+}
+.serving .mobileBox.dropOver::after {
+  content: "Eén portie toevoegen";
+  background: var(--orange);
+  border-color: transparent;
+  box-shadow: 0 0 26px #ff542e7a;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .serveFloat img { transition: transform .18s ease-out; }
+}

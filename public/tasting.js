@@ -122,7 +122,13 @@ window.createTasting=function(icon){
   function animateDish(p,rect){
     if(motion.matches||!rect||!rect.width||!Element.prototype.animate)return;
     flight?.cancel();
-    const end=counter.getBoundingClientRect();
+    const photo=document.querySelector('#tray [data-plate="'+p.id+'"]');
+    const dest=[photo,document.querySelector('.pocketBox'),counter].find(node=>{
+      if(!node||!node.offsetWidth||node.closest('[inert]'))return false;
+      const b=node.getBoundingClientRect();
+      return b.top>=0&&b.bottom<=innerHeight;
+    })||counter;
+    const end=dest.getBoundingClientRect();
     const chip=new Image();
     chip.className='flyingDish';chip.src=p.bowl;chip.alt='';
     document.body.append(chip);
@@ -139,7 +145,8 @@ window.createTasting=function(icon){
     flight.oncancel=()=>chip.remove();
     flight.onfinish=()=>{
       chip.remove();
-      counter.animate([{transform:'scale(1)'},{transform:'scale(1.34)'},{transform:'scale(1)'}],{duration:310});
+      const target=dest.querySelector('img')||counter;
+      target.animate([{scale:1},{scale:1.13},{scale:1}],{duration:310});
     };
   }
   function dismiss(){
@@ -150,7 +157,7 @@ window.createTasting=function(icon){
   }
   function expire(){
     clearTimeout(timer);
-    timer=setTimeout(()=>{if(!toast.contains(document.activeElement))dismiss()},4200);
+    timer=setTimeout(()=>{if(!toast.contains(document.activeElement))dismiss()},toast.querySelector('button')?4200:1450);
   }
   toast.onpointerenter=e=>{if(e.pointerType==='mouse')clearTimeout(timer)};
   toast.onpointerleave=expire;
@@ -172,14 +179,20 @@ window.createTasting=function(icon){
       '<small>Bekijk box · '+money(order.total())+' '+icon('arrow-right')+'</small></span></button>'+
       '<button data-undo aria-label="Laatste wijziging ongedaan maken"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 1 1 0 12h-2"/></svg>Herstel</button>');
   }
+  function offerReceipt(name,before,after){
+    last={before,after};
+    announce('<button class="receipt" data-panel="cart"><span><strong>'+name+' toegevoegd</strong>'+
+      '<small>Bekijk box · '+money(order.total())+' '+icon('arrow-right')+'</small></span></button>'+
+      '<button data-undo>Herstel</button>');
+  }
   function undo(){
     if(!last)return;
     const {id,before,after}=last;
-    if((order.cart()[id]||0)===after&&order.set(id,before)){
+    if(id?(order.cart()[id]||0)===after&&order.set(id,before):order.replaceIf(after,before)){
       announce('Wijziging ongedaan gemaakt.');
       $('.cartOpen').focus({preventScroll:true});
     }else dismiss();
   }
   function limit(p){announce('Maximaal '+p.stock+' porties '+p.name+' per box.')}
-  return {rail,reveal,picker,scene,sync,dismiss,receipt,undo,limit};
+  return {rail,reveal,picker,scene,sync,dismiss,receipt,offerReceipt,undo,limit};
 };

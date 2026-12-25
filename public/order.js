@@ -64,6 +64,23 @@
   function add(id, qty = 1) {
     return Number.isSafeInteger(qty) && qty > 0 && set(id, (quantities[id] || 0) + qty)
   }
+  // Eén wijziging voor een heel voorstel. Herstel alleen een nog ongewijzigde box.
+  function replaceIf(expected, next) {
+    const record = value => Object.prototype.toString.call(value) === '[object Object]'
+    const current = Object.keys(quantities)
+    const matches = box => Object.keys(box).length === current.length &&
+      current.every(id => Object.hasOwn(box, id) && box[id] === quantities[id])
+    if (!record(expected) || !record(next) || !matches(expected) || matches(next)) return false
+    const replacement = {}
+    for (const [id, qty] of Object.entries(next)) {
+      const p = product(id)
+      if (!p || !Number.isSafeInteger(qty) || qty < 1 || qty > p.stock) return false
+      replacement[id] = qty
+    }
+    quantities = replacement
+    change()
+    return true
+  }
 
   function frame(title, tag, content, bottom, back = '') {
     return `<div class="vo-top">
@@ -104,7 +121,11 @@
       <h3>Je box is nog leeg.</h3><p>Kies je favoriete vlees of begin met een bijgerecht.</p></div>`,
       primary('menu','Bekijk het menu'))
     return frame('Mijn box','01 / 03 &nbsp; · &nbsp; Je gerechten',
-      `<ul class="vo-items">${lines().map(cartLine).join('')}</ul>
+      `<div class="parcel" aria-hidden="true">
+         <div>${lines().slice(0,4).map(p=>`<img alt="" src="${p.bowl}">`).join('')}</div>
+         <i></i><i></i><img alt="" src="assets/rookgoed-ink.svg">
+       </div>
+       <ul class="vo-items">${lines().map(cartLine).join('')}</ul>
        ${button('menu', icon('plus') + 'Meer toevoegen','more')}
        <p class="vo-note">Vraag je box aan per e-mail. We stemmen de bezorging en betaling met je af.</p>`,
       summary()+primary('checkout','Naar je aanvraag'))
@@ -190,6 +211,7 @@
     const pos = same ? drawer.querySelector('.vo-main')?.scrollTop || 0 : 0
     view=next
     drawer.innerHTML=panels[view]()
+      drawer.classList.toggle('packing',next==='cart'&&!same)
     if (!drawer.open) drawer.showModal()
     drawer.querySelector('.vo-main').scrollTop=pos
     const focus=focusSelector && drawer.querySelector(focusSelector)
@@ -299,6 +321,6 @@
       error.focus()
     }
   })
-  window.order = { add, set, cart, count, total, open, postcode: () => '' }
+  window.order = { add, set, replaceIf, cart, count, total, open, postcode: () => '' }
 })()
 

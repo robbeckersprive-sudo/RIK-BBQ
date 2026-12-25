@@ -10,6 +10,8 @@
   const brand=window.createIdentity(document.getElementById('brandMark'));
   const portions=createPortions(dialog,icon);
   const tasting=createTasting(icon);
+  const feast=createFeast({icon,brand,tasting});
+  createServe(add);
   function add(id,qty=1,source){
     const p=find(id);
     if(!p) return;
@@ -49,18 +51,16 @@
     $$('#bestellen [data-filter]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.filter===filter));
     $('#dishes').innerHTML=products.filter(p=>filter==='all'||p.group===filter).map(p=>'<article class="dishCard">'+
       '<button data-detail="'+p.id+'" class="dishPhoto" aria-label="Bekijk '+p.name+'"><img loading="lazy" src="'+p.image+'" alt=""></button>'+
-      '<div class="dishType">'+icon(p.group)+groups[p.group]+'</div><h3><button data-detail="'+p.id+'">'+p.name+'</button></h3>'+
-      '<p>'+p.description+'</p><div class="dishPrice"><span><b>'+p.weight+' g</b>'+money(p.price)+'</span>'+
+      '<div class="dishType">'+icon(p.group)+groups[p.group]+'</div><h3>'+p.name+'</h3>'+
+      '<div class="dishPrice"><span><b>'+p.weight+' g</b>'+money(p.price)+'</span>'+
       tasting.picker(p)+'</div></article>').join('');
     tasting.sync();
   }
   function renderBox(){
     const cart=order.cart(), entries=Object.entries(cart).map(([id,n])=>[find(id),n]),n=order.count(),total=order.total();
     tasting.sync();
-    $('#counter').textContent=n;$('.cartOpen').setAttribute('aria-label','Mijn box, '+n+(n===1?' artikel':' artikelen'));$('#amount').textContent=n+' '+(n===1?'artikel':'artikelen');
-    const mobile=$('.mobileBox');mobile.innerHTML=icon('shopping-bag')+'Bekijk je box ('+n+') · '+money(total);
+    $('#counter').textContent=n;$('.cartOpen').setAttribute('aria-label','Mijn box, '+n+(n===1?' artikel':' artikelen'));
     const bowl=(p,c)=>'<div class="item '+p.category+'"><img src="'+p.bowl+'" alt="'+p.name+'">'+(c?'<b>×'+c+'</b>':'')+'</div>';
-    $('#tray').innerHTML=n?entries.slice(0,5).map(([p,c])=>bowl(p,c)).join('')+(entries.length>5?'<strong class="more">+'+(entries.length-5)+'</strong>':''):'<span><img src="assets/rookgoed-ink.svg" alt="rookgoed."></span>';
     $('.finalItems').innerHTML=n?entries.slice(0,4).map(([p,c])=>bowl(p,c)).join(''):['brisket','mac','corn','pork'].map(id=>bowl(find(id))).join('');
     const finish=$('.finale .btn');
     finish.toggleAttribute('data-menu',!n);
@@ -81,18 +81,17 @@
       const neighbor=list.children[Math.min(oldIndex,entries.length-1)]?.querySelector('button');
       (current||neighbor||$('.goCart')).focus({preventScroll:true});
     }
-    $('.goCart b').textContent=money(total);
     $('#guests').textContent=guests;
     $('[data-people="-1"]').disabled=guests<=1;
     $('[data-people="1"]').disabled=guests>=30;
-    $('.perGuest').textContent=n?money(total/guests)+' per persoon, exclusief bezorging.':'Kies je gerechten om de prijs per persoon te zien.';
+    feast.update(cart,guests);
     dock();
   }
   const header=$('#topnav'),shop=$('#bestellen'),mobileBox=$('.mobileBox');
   function dock(){
     const rect=shop.getBoundingClientRect();
     const docked=menuMode||rect.top<header.offsetHeight;
-    const hide=!(rect.top<innerHeight*.6&&rect.bottom>innerHeight*.58&&order.count()&&$('.boxPreview').getBoundingClientRect().top>innerHeight*.52);
+    const hide=!narrow.matches||rect.bottom<innerHeight*.45||$('.goCart').getBoundingClientRect().bottom>header.offsetHeight;
     header.classList.toggle('docked',docked);
     if(mobileBox.hidden!==hide)mobileBox.hidden=hide;
   }

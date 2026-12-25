@@ -22,6 +22,8 @@
   <link rel="stylesheet" href="after.css">
   <link rel="stylesheet" href="portion.css">
   <link rel="stylesheet" href="tasting.css">
+  <link rel="stylesheet" href="feast.css">
+  <link rel="stylesheet" href="serve.css">
   <script defer src="rookgoed.js"></script>
   <script defer src="identity.js"></script>
   <script defer src="icons.js"></script>
@@ -32,6 +34,9 @@
   <script defer src="story.js"></script>
   <script defer src="portion.js"></script>
   <script defer src="tasting.js"></script>
+  <script defer src="bundles.js"></script>
+  <script defer src="feast.js"></script>
+  <script defer src="serve.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body class="booting">
@@ -94,30 +99,67 @@
       </div>
     </section>
     <section class="shop paper" id="bestellen" aria-labelledby="shop-title">
-      <div class="wrap">
-        <div class="shopHead"><div>
-          <p class="eyebrow">Het menu</p>
-          <h2 tabindex="-1" id="shop-title">Stel je box samen<i class="ember-end" aria-hidden="true"></i></h2>
-          <p class="deliveryLine">Gegaard · Gekoeld bezorgd · Thuis opwarmen</p>
-        </div>
-        </div>
-        <div class="market">
-          <div class="leftShop">
-            <div class="filters" role="group" aria-label="Filter menu"><button data-filter="all" aria-pressed="true">Alles</button><button data-filter="meat" aria-pressed="false">Grote stukken</button><button data-filter="pulled" aria-pressed="false">Geplukt</button><button data-filter="ribs" aria-pressed="false">Spareribs</button><button data-filter="side" aria-pressed="false">Bijgerechten</button></div>
-            <div id="dishes"></div>
+      <div class="wrap market">
+        <div class="shopHead">
+          <div class="menuLead">
+            <p class="eyebrow">Uit de smoker</p>
+            <button type="button" class="pitTips" data-tips hidden><i data-icon="star"></i>Tips van de pitmaster</button>
           </div>
-          <aside class="boxPreview" aria-label="Jouw BBQ-box">
-            <div class="boxHeading"><h3>Jouw BBQ-box</h3><span><i data-icon="package"></i><span id="amount"></span></span></div>
-            <div class="paperTray" id="tray"></div>
+          <h2 tabindex="-1" id="shop-title">Stel je box samen<i class="ember-end" aria-hidden="true"></i></h2>
+          <p class="deliveryLine">Kies je favorieten of ga voor de selectie van de pitmaster.</p>
+        </div>
+        <aside class="boxPreview" aria-label="Jouw BBQ-box">
+          <div class="feastScene">
+            <div class="unbox">
+              <div id="tray" role="group" aria-label="Gerechten in beeld"></div>
+              <svg class="seal" aria-hidden="true" viewBox="0 0 100 100">
+                <defs><path d="M50 50m-35 0a35 35 0 1 1 70 0a35 35 0 1 1 -70 0" id="stampLine"/></defs>
+                <circle cx="50" cy="50" r="49" fill="currentColor"/>
+                <g fill="#19130f">
+                  <text><textPath href="#stampLine" textLength="219">LOW &amp; SLOW  ✦  ROOKGOED.  ✦  </textPath></text>
+                  <path d="M26 50a24 24 0 0 1 46-9L55 52l-4-4-23 11a24 24 0 0 1-2-9m4 14 17-11 4 4 23-11a24 24 0 0 1-44 18"/>
+                </g>
+              </svg>
+            </div>
+            <div class="recipeArrows">
+              <button data-mix="-1" aria-label="Vorig voorstel"><i data-icon="arrow-left"></i></button>
+              <button data-mix="1" aria-label="Volgend voorstel"><i data-icon="arrow-right"></i></button>
+            </div>
+            <div class="orderSlip" hidden>
+              <div class="slipHead">
+                <img src="assets/rookgoed-ink.svg" alt="rookgoed.">
+                <button class="slipRange" aria-controls="selections" hidden></button>
+                <button data-slip aria-label="Terug naar de foto van je box"><i data-icon="x"></i></button>
+              </div>
+              <div id="selections"></div>
+              <div class="slipWeight"></div>
+            </div>
+          </div>
+          <div class="ticket">
+            <div class="ticketTop">
+              <div aria-live="polite" aria-atomic="true">
+                <p id="amount"></p>
+                <h3 id="mixName"></h3>
+              </div>
+              <div class="recipeNumber" aria-hidden="true"></div>
+              <button type="button" class="editFeast backBox" data-tips hidden><i data-icon="arrow-left"></i>Mijn box</button>
+              <button class="editFeast" data-slip aria-expanded="false"><i data-icon="checkup-list"></i> <span>Wijzig</span></button>
+            </div>
+            <p class="recipeContents"></p>
             <div class="heads">
-              <strong>Met hoeveel eet je?</strong>
+              <div><strong>Met hoeveel eet je?</strong><p class="perGuest"></p></div>
               <div class="stepper"><button data-people="-1" aria-label="Eén persoon minder"><i data-icon="minus"></i></button><span id="guests" aria-live="polite">2</span><button data-people="1" aria-label="Eén persoon meer"><i data-icon="plus"></i></button></div>
             </div>
-            <p class="perGuest"></p>
-            <div id="selections"></div>
-            <button class="btn goCart" data-panel="cart"><span>Bekijk je box</span> <b></b> <i data-icon="arrow-right"></i></button>
-            <button class="checkDelivery postcode" data-panel="delivery"><i data-icon="map-pin"></i><span>Zo bezorgen we</span></button>
-          </aside>
+            <button class="btn goCart"><span></span> <b></b> <i data-icon="arrow-right"></i></button>
+          </div>
+        </aside>
+        <div class="leftShop">
+            <div class="chooseLead">
+              <button type="button" class="skipFeast" data-pick-own>Zelf kiezen <i data-icon="arrow-down"></i></button>
+              <span>Tik of sleep de +</span>
+            </div>
+            <div class="filters" role="group" aria-label="Filter menu"><button data-filter="all" aria-pressed="true">Alles</button><button data-filter="meat" aria-pressed="false">Grote stukken</button><button data-filter="pulled" aria-pressed="false">Geplukt</button><button data-filter="ribs" aria-pressed="false">Spareribs</button><button data-filter="side" aria-pressed="false">Bijgerechten</button></div>
+            <div id="dishes"></div>
         </div>
       </div>
     </section>
@@ -210,7 +252,10 @@
       </div>
     </div>
   </footer>
-  <button class="mobileBox btn" data-panel="cart" hidden></button>
+  <div class="mobileBox" hidden>
+    <button class="pocketBox" data-view-box></button>
+    <button class="btn" data-panel="cart">Bekijk box <i data-icon="arrow-right"></i></button>
+  </div>
   <div class="toast" role="status"></div>
   <dialog id="product" aria-label="Productdetails"></dialog>
 </body>
