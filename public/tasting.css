@@ -1,0 +1,192 @@
+/* Proeflijn. Het scherm schuift mee, de gemonteerde volgorde blijft vast. */
+.stage .transport{
+  --dish:clamp(42px,3.8vw,66px);
+  --lineHeight:calc(var(--dish) + 32px);
+  gap:clamp(14px,1.55vw,28px);
+  bottom:max(1.05svh,env(safe-area-inset-bottom));
+}
+.stage .transport::before{
+  content:"";position:absolute;inset:-55px calc(-1 * var(--edge)) calc(-1 * max(1.05svh,env(safe-area-inset-bottom)));
+  z-index:-1;background:linear-gradient(transparent,#100d0acc);pointer-events:none;
+}
+.railWindow{flex:1;min-width:0;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;container-type:inline-size;scroll-snap-type:x mandatory}
+.railWindow::-webkit-scrollbar{display:none}
+.railWindow .stops{display:flex;width:100%;min-width:calc((var(--dish) + 13px) * 10);height:var(--lineHeight);align-items:center}
+.railWindow .stops::before,.railWindow .scrollProgress{inset-block:calc(50% - 1px) auto;height:2px;z-index:0}
+.railWindow .stops::before{background:#fff1db61}
+.railWindow .stop{
+  display:grid;place-items:center;min-width:0;flex:1;height:100%;isolation:isolate;
+  position:relative;z-index:1;outline:none;scroll-snap-align:start;
+}
+.railWindow .stop::after{display:none}
+.sample{
+  width:var(--dish);height:var(--dish);display:grid;place-items:center;position:relative;
+  border-radius:50%;background:#211c15;box-shadow:0 0 0 1px #fff1db75,0 2px 6px #0007;
+  transition:transform .32s cubic-bezier(.15,.83,.3,1.22),box-shadow .3s;
+}
+.railWindow .stop img{
+  opacity:1;display:block;width:100%;height:100%;position:absolute;
+  object-fit:contain;object-position:center;filter:saturate(.91) brightness(.92);
+  border-radius:0;rotate:-6deg;transition:rotate .26s,filter .23s;user-select:none;pointer-events:none;
+}
+.railWindow .stop:nth-child(even) img{rotate:6deg}
+.railWindow .stop[aria-current=true] .sample{
+  transform:scale(1.06);
+  box-shadow:0 0 0 3px #20130e,0 0 0 5px var(--orange),0 0 18px 4px #ff542e69;
+}
+.railWindow .stop[aria-current=true] img,.railWindow .stop:focus-visible img{filter:saturate(1.08);rotate:0deg}
+.railWindow .stop b{
+  position:absolute;z-index:2;top:3px;left:calc(50% + var(--dish) * .18);
+  display:grid;place-items:center;font:800 12px/1 DM,sans-serif;letter-spacing:-.03em;
+  min-width:20px;height:20px;padding:0 4px;border-radius:20px;
+  color:var(--ink);background:var(--cream);box-shadow:0 0 0 2px #17110e;
+}
+.railWindow .stop[data-count="0"] b{display:none}
+.railWindow .stop[aria-current=true] b{background:var(--orange)}
+.railWindow .stop:focus-visible .sample{outline:2px solid var(--cream);outline-offset:6px}
+.railPreview{
+  position:absolute;bottom:calc(100% + 4px);pointer-events:none;
+  padding:10px 14px;background:#1b1612fa;border:1px solid #fff1db55;border-radius:10px;
+  box-shadow:0 8px 26px #0004;opacity:0;white-space:nowrap;z-index:5;
+  font-size:14px;letter-spacing:-.02em;transform:translate(-50%,7px);
+  transition:opacity .15s,transform .17s;
+}
+.railPreview b{color:var(--orange);padding:0 3px}
+.railPreview.peek{opacity:1;transform:translate(-50%,0)}
+@media(hover:hover){
+  .railWindow .stop:hover{z-index:3}
+  .railWindow .stop:hover .sample{transform:translateY(-3px) scale(1.22)}
+  .railWindow .stop:hover:not([aria-current=true]) .sample{box-shadow:0 0 0 2px var(--cream),0 3px 12px #0006}
+  .railWindow .stop:hover img{rotate:0deg;filter:saturate(1.1) brightness(1.06)}
+  .railWindow .stop:hover b{transform:translate(1px,-1px)}
+}
+.railWindow .stop:active .sample{transform:scale(.92)}
+@media(max-width:1130px){
+  .stage .transport{gap:12px;--dish:39px}
+  .stage .arrows{gap:6px}
+  .stage .transport .meter{font-size:13px}
+}
+@media(max-width:890px),(max-aspect-ratio:4/5){
+  .stage .transport .scrollHint{display:none}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5),(max-height:550px){
+  .stage .transport{--dish:39px;--lineHeight:62px;gap:4px;left:calc(var(--edge) - 10px);right:calc(var(--edge) - 10px);bottom:max(3px,env(safe-area-inset-bottom))}
+  .transport .arrows{display:contents}
+  .transport .arrows .meter,.stage .transport .scrollHint{display:none}
+  .transport .arrows .circle{border:0;width:44px;height:44px}
+  .arrows [data-step="-1"]{order:-1}
+  .railWindow .stops{min-width:540px}
+  .railWindow .stop b{min-width:17px;height:17px;font-size:11px;top:4px;padding-inline:3px}
+  .railPreview{font-size:13px}
+}
+@media(max-aspect-ratio:4/5),(max-width:700px) and (orientation:portrait){
+  .stage .copy{bottom:max(9.4svh,calc(73px + env(safe-area-inset-bottom)))}
+}
+@media(max-height:700px) and (orientation:portrait),(max-height:550px) and (orientation:landscape){
+  .stage .transport{--dish:34px;--lineHeight:54px}
+  .railWindow .stops{min-width:480px}
+}
+@media(max-height:700px) and (orientation:portrait){
+  .stage .copy{bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+@media(max-height:550px) and (orientation:landscape){
+  .stage .transport{bottom:0}
+  .stage .transport .railPreview{display:none}
+}
+/* Pas de afstand tussen borden aan zodat de lijn op hele gerechten eindigt. */
+@container (max-width:550px){
+  .railWindow .stops{min-width:0;width:calc(1000% / var(--slots,10))}
+  .railWindow .stop b{left:calc(50% + var(--dish) * .1)}
+}
+@container (max-width:509px){.railWindow .stops{--slots:9}}
+@container (max-width:463px){.railWindow .stops{--slots:8}}
+@container (max-width:411px){.railWindow .stops{--slots:7}}
+@container (max-width:359px){.railWindow .stops{--slots:6}}
+@container (max-width:308px){.railWindow .stops{--slots:5}}
+@container (max-width:257px){.railWindow .stops{--slots:4;--dish:33px}}
+@container (max-width:189px){.railWindow .stops{--slots:3}}
+/* Porties direct wijzigen, zonder het gerecht uit beeld te verliezen. */
+.heroPick,.dishPick{display:flex;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums}
+.heroPick{
+  min-height:clamp(56px,7.65svh,82px);min-width:min(23vw,370px);color:var(--ink);
+  background:var(--cream);border-radius:12px;padding:5px;gap:6px;
+  animation:take .3s cubic-bezier(.2,.8,.3,1)
+}
+@keyframes take{from{transform:scale(.98);opacity:.84}to{transform:scale(1);opacity:1}}
+.pickStep{
+  display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;
+  transition:background .19s,transform .19s;flex:none
+}
+.pickStep .icon{width:21px;height:21px;stroke-width:2.1}
+.pickStep:active{transform:scale(.90)}
+.heroPick .pickStep{border-radius:9px;align-self:stretch}
+.heroPick .pickStep:first-child{background:#15131010}
+.heroPick .pickStep:last-child{background:var(--orange)}
+.heroPick .pickTotal{
+  align-self:stretch;line-height:1.2;flex:1;white-space:nowrap;font-size:clamp(15px,1.18vw,21px);letter-spacing:-.025em;
+  display:flex;gap:7px;align-items:center;justify-content:center;padding-inline:6px;
+}
+.pickTotal b{font-weight:780}.pickTotal small{font-weight:630;font-size:.95em}
+.pickTotal small::before{content:'·';margin-right:7px;color:#a23817}
+.heroPick button:focus-visible,.dishPick button:focus-visible{outline-offset:-3px}
+.dishPick{flex:none;gap:0}
+.dishPick[data-count="0"] :is(.pickStep,b){display:none}
+.dishPick:not([data-count="0"]){background:#fff1db14;box-shadow:inset 0 0 0 1px #fff1db69;border-radius:44px}
+.dishPrice .dishPick b{min-width:24px;text-align:center;line-height:1.1;font-size:16px;font-weight:750;color:var(--cream)}
+.dishPrice .dishPick b::after{content:none}
+.dishPrice .dishPick .plusBtn:disabled{display:grid;place-items:center;border-radius:50%;width:46px;height:46px;background:#fff1db44}
+.dishCard.picked .dishPhoto{outline:2px solid var(--orange);outline-offset:2px}
+@media(hover:hover){
+  .heroPick .pickStep:first-child:hover{background:#15131029}
+  .heroPick .pickStep:last-child:hover{background:#ff7851}
+  .dishPick .pickStep:hover{background:#fff1db17}
+  .pickTotal:hover b{text-decoration:underline;text-underline-offset:3px}
+}
+@media(max-width:1080px),(max-height:665px){
+  .heroPick{gap:1px;min-height:52px;padding:4px}
+  .heroPick .pickTotal{font-size:14px}
+}
+@media(max-aspect-ratio:4/5),(max-width:700px) and (orientation:portrait){
+  .stage .heroPick{width:100%;min-height:clamp(52px,7.1svh,76px)}
+}
+@media(max-height:550px) and (orientation:landscape){
+  .stage .heroPick{min-height:44px;gap:0;padding:2px}
+  .heroPick .pickTotal{display:block;font-size:13px;line-height:1.2}
+  .pickTotal small{display:block}
+  .pickTotal small:before{display:none}
+}
+@media(max-width:600px),(max-width:960px) and (max-height:700px){
+  .dishPick{grid-column:3;grid-row:1/4;flex-direction:column-reverse;align-self:center}
+  .dishPick:not([data-count="0"]){margin-block:-9px}
+  .dishPrice .dishPick b{font-size:15px;line-height:21px}
+}
+/* Korte bevestiging onder de tas. Blijft buiten de bedieningslijn. */
+.flyingDish{position:fixed;z-index:63;width:64px;height:64px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 6px #18090066)}
+body .toast{
+  width:max-content;max-width:calc(100vw - 24px);top:calc(var(--hdr) + 5px);
+  left:auto;right:var(--edge);gap:10px;border-radius:17px;background:#211b17fa;
+  padding:9px 13px;transform:translateY(-10px);box-shadow:0 8px 30px #0005;
+  font-size:14px;line-height:1.25;pointer-events:none
+}
+body .toast.show button{pointer-events:auto}
+body .toast.show{transform:translateY(0);padding-block:9px}
+.toast .receipt{display:flex;align-items:center;gap:11px;text-align:left;color:var(--cream);font-weight:640}
+.receipt img{width:46px;height:46px;object-fit:contain;rotate:-5deg}
+.receipt strong{display:block;font-size:15px;letter-spacing:-.025em;white-space:normal}
+.receipt small{display:flex;gap:6px;align-items:center;color:#ff906c;font-size:14px;margin-top:3px}
+.receipt .icon{width:17px;height:17px}
+.toast [data-undo]{border-left:1px solid #fff1db40;padding:0 5px 0 13px;color:var(--cream);font-weight:590;font-size:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.toast [data-undo] .icon{height:18px;width:18px}
+@media(max-width:760px){
+  body .toast{left:50%;right:auto;transform:translate(-50%,-10px);width:max-content;padding-inline:10px;gap:8px}
+  body .toast.show{transform:translate(-50%,0)}
+  .toast .receipt{gap:9px}
+  .receipt img{width:38px;height:38px}
+  .receipt strong,.receipt small{font-size:13px}
+  .toast [data-undo]{padding:0 2px 0 9px}
+}
+@media(max-height:550px) and (orientation:landscape){
+  body .toast,body .toast.show{top:5px;left:47%;right:auto;width:max-content;transform:translateX(-50%);padding:2px 9px;max-width:52vw}
+  .receipt img{display:none}.receipt strong,.receipt small{font-size:12px}
+}

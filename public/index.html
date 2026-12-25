@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="rookgoed.css">
   <link rel="stylesheet" href="market.css">
   <link rel="stylesheet" href="after.css">
+  <link rel="stylesheet" href="portion.css">
+  <link rel="stylesheet" href="tasting.css">
   <script defer src="rookgoed.js"></script>
   <script defer src="identity.js"></script>
   <script defer src="icons.js"></script>
@@ -28,6 +30,8 @@
   <script defer src="films.js"></script>
   <script defer src="frames.js"></script>
   <script defer src="story.js"></script>
+  <script defer src="portion.js"></script>
+  <script defer src="tasting.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body class="booting">
@@ -61,7 +65,7 @@
           <div class="finaleCopy"><div class="kicker"><b></b>Jouw BBQ-box</div>
             <h2 >Wie schuift<br> <span>aan?</span></h2>
             <p>Mix je favoriete vlees en bijgerechten. Wij bezorgen je box gekoeld aan huis.</p>
-            <a class="btn" data-menu href="#bestellen">Stel je box samen <i data-icon="arrow-right"></i></a>
+            <button type="button" class="btn" data-menu>Stel je box samen <i data-icon="arrow-right"></i></button>
           </div>
           <div class="lastTray"><div class="finalItems"></div></div>
         </div>
@@ -79,7 +83,8 @@
         </div>
         <div class="transport">
           <button class="scrollHint"><span><i data-icon="arrow-down"></i></span>Scroll door het menu</button>
-          <nav class="stops" aria-label="Kies een gerecht"></nav>
+          <div class="railWindow"><nav class="stops" aria-label="Kies een gerecht"></nav></div>
+          <div class="railPreview" aria-hidden="true"></div>
           <div class="arrows">
             <span class="meter"><strong>01</strong><span>/</span>10</span>
             <button class="circle" aria-label="Vorig gerecht" data-step="-1"><i data-icon="arrow-left"></i></button>

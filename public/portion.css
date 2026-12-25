@@ -1,0 +1,71 @@
+#product .detailActions {
+  container-type:inline-size;
+  font-variant-numeric:tabular-nums;
+}
+.portionSummary, .portionRow, .portionStepper {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.portionSummary {
+  font-size:14px;
+  line-height:1.25;
+  margin-bottom:10px;
+  letter-spacing:-.02em;
+}
+.portionWeight { font-weight:710 }
+.portionAudio { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.portionInBox { color:#8c371b; font-weight:660 }
+.portionRow { gap:14px }
+.portionStepper {
+  flex:none;
+  overflow:hidden;
+  border:1px solid #15131059;
+  border-radius:12px;
+  align-self:stretch;
+}
+.portionStepper button {
+  display:grid;
+  place-items:center;
+  width:48px;
+  min-height:44px;
+  align-self:stretch;
+  transition:background .15s, color .15s;
+}
+.portionStepper button:focus-visible { outline-offset:-4px }
+.portionStepper button:disabled { opacity:.28; cursor:default }
+.portionStepper .icon { width:21px; height:21px; stroke-width:2.1 }
+.portionNumber { min-width:32px; text-align:center; font-size:19px; font-weight:780 }
+#product .portionAdd {
+  gap:9px;
+  justify-content:flex-start;
+  padding-block:10px;
+  font-size:17px;
+}
+#product .portionAdd .icon { transform:none }
+.portionPrice { margin-left:auto; font-weight:780 }
+@media(hover:hover) {
+  .portionStepper button:not(:disabled):hover { background:#15131010; color:#983819 }
+}
+.portionStepper button:not(:disabled):active { background:#1513101c }
+@container (max-width:435px) {
+  .portionRow { gap:10px }
+  .portionStepper button { width:44px }
+  .portionNumber { min-width:26px; font-size:17px }
+  #product .portionAdd { font-size:15px; padding-inline:13px }
+  #product .portionAdd .icon { display:none }
+}
+@container (max-width:310px) {
+  .portionRow { gap:8px }
+  .portionSummary { font-size:13px }
+  #product .portionAdd {
+    flex-direction:column;
+    justify-content:center;
+    gap:2px;
+    padding:6px;
+  }
+  .portionPrice { margin:0; font-size:14px; font-weight:630 }
+}
+@media(max-height:420px) {
+  .portionSummary { margin-bottom:6px; font-size:13px }
+}

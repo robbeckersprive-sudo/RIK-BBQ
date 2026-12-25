@@ -16,6 +16,8 @@ Start de website met `npm start`. Met Playwright voor Python en Chromium geïnst
 
 De controle dekt onder meer schermrotatie tijdens het scrollen, de overgang naar de BBQ-box, focus na een verwijdering, aantallen, bedragen, veldcontroles en de terugknop. Pas de verwachte bedragen en ontvanger in de controle aan bij prijswijzigingen of een nieuwe bestelkoppeling.
 
+Met `python scripts/qa-rail.py` controleer je de tien miniaturen op de voortgangslijn, wijzigingen in porties, Herstel en het bewaren van de box bij de overstap naar de menukaart. Dezelfde optionele argumenten zijn beschikbaar. Het script verstuurt geen bestellingen.
+
 ## Studio activeren op Vercel
 
 De repository bevat de build en routes in `vercel.json`. Gebruik de projectroot met framework **Other**. De website en de bestelmail werken ook zonder studio-instellingen.

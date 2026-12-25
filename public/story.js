@@ -1,6 +1,6 @@
 /* rookgoed. • scroll-world. Een scrollpositie voor beelden, productinformatie en bediening.
    Geen videodownload tenzij voor het gekozen formaat een reeks is ingesteld. */
-window.createStory = function({products, icon, openProduct, add, goMenu, brand}) {
+window.createStory = function({products, icon, openProduct, add, goMenu, brand, tasting}) {
   const q = s=>document.querySelector('#story '+s);
   const el=document.getElementById('story'), stage=q('.stage'), images=q('.pictures'), copy=q('.copy');
   const hotspot=q('.hotspot'), finish=q('.finale'), word=q('.ink-word'), embers=q('#embers');
@@ -38,8 +38,10 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
   let pictureCache='', coalVisible=false;
   function init() {
     el.hidden=false;
-    q('.stops').innerHTML=chapters.map(k=>'<button class="stop" aria-label="Naar '+k.product.name+'" data-jump="'+k.idx+'"><span>'+k.product.name+'</span></button>').join('');
-    for(const node of q('.stops').children) node.onclick=()=>jump(+node.dataset.jump);
+    tasting.rail(chapters,idx=>{
+      if(stop===idx&&targetChapter===null&&!copy.inert&&Math.abs(position-keyframes[idx].at)<.12)openProduct(keyframes[idx].id);
+      else jump(idx);
+    });
     progress.className='scrollProgress';
     progress.setAttribute('aria-hidden','true');
     stops.append(progress);
@@ -53,7 +55,7 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
     document.addEventListener('pointerup',release);
     document.addEventListener('pointercancel',release);
     q('.dishLabel').onclick=()=>openProduct(keyframes[held??stop].id);
-    q('.spotAdd').onclick=()=>add(keyframes[held??stop].id);
+    q('.spotAdd').onclick=e=>add(keyframes[held??stop].id,1,e.currentTarget);
     window.addEventListener('resize',()=>{if(innerWidth!==width||!touch.matches) measure()});
     reduced.addEventListener('change',reset);
     portrait.addEventListener('change',reset);
@@ -73,6 +75,7 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
   function jump(idx){
     const y=el.offsetTop+keyframes[idx].at*height;
     targetChapter=keyframes[idx].idx;
+    tasting.reveal(idx);
     scrollTo({top:y,behavior:photosOnly()?'instant':'smooth'});
     queue();
   }
@@ -98,6 +101,7 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
     else if(prev&&prev!==height&&at>0&&at<=end+.001)scrollTo(0,at*height);
     position=lead=Math.min(end,Math.max(0,scrollY/height));
     paint(position);
+    tasting.reveal(stop,true);
   }
   function photo(k) {
     if(sceneMap.has(k.idx)) return sceneMap.get(k.idx);
@@ -239,6 +243,8 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
     q('.dishLabel small').textContent=p.weight+' g  ·  '+VP.money(p.price);
     q('.dishLabel').setAttribute('aria-label','Bekijk '+p.name+', '+p.weight+' gram, '+VP.money(p.price));
     q('.spotAdd').setAttribute('aria-label',p.name+' toevoegen');
+    tasting.scene(p);
+    if(targetChapter===null||targetChapter===stop)tasting.reveal(stop);
     if(k.idx===9){q('.scrollHint').lastChild.textContent='Stel je box samen';q('.scrollHint').onclick=goMenu}
     else {q('.scrollHint').lastChild.textContent='Scroll door het menu';q('.scrollHint').onclick=()=>jump(stop+1)}
   }
@@ -372,7 +378,8 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand})
       word.style.transform='translate3d('+((.5-s)*66)+'%,-50%,0) rotate(-4deg) scale('+(1.07-.14*s)+')';
     }
     word.style.opacity=(opacity*.45).toFixed(3);
-    progress.style.transform='scaleX('+(.05+.95*t/end).toFixed(5)+')';
+    const fraction=i===9?clamp((t-7)/(end-7))*.5:pct;
+    progress.style.transform='scaleX('+((i+.5+fraction)/chapters.length).toFixed(5)+')';
     embers.style.transform=lite?'':'translate3d(0,'+(-t*1.6).toFixed(2)+'%,0)';
   }
   // De browser animeert alleen de kleine vonken. Geen groot canvas per beeld.
