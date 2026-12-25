@@ -14,5 +14,8 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
     "sharp": "0.35.6"
+  },
+  "optionalDependencies": {
+    "@ffmpeg-installer/linux-x64": "4.1.0"
   }
 }

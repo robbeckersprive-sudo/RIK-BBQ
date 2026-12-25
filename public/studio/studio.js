@@ -162,7 +162,7 @@
     text($('wait'),'Rond eerst scène '+number(scene-1)+' af in dit formaat. Gebruik daarna het laatste beeld van die video.');
     show('uploader',scene>1);show('startHint',scene===1);
     text($('startHint'),'De Brisket-foto in dit formaat is het eerste beeld.');
-    text($('frameHint'),'JPEG of PNG tot 2,8 MB · '+formats[format]+' · scène '+number(scene-1));
+    text($('frameHint'),'Standaard gebruiken we automatisch het laatste beeld van scène '+number(scene-1)+'. Kies alleen voor handmatige vervanging een JPEG of PNG tot 2,8 MB.');
   }
   function clearPrices(){show('estimate',false);show('prices',false);warn()}
   function resetFrame(){$('frame').value='';clearPrices()}
@@ -172,7 +172,8 @@
   });
   async function frameURL(){
     const file=$('frame').files[0];
-    if(!file || !['image/png','image/jpeg'].includes(file.type) || !file.size || file.size>2800000)
+    if(!file)return 'previous';
+    if(!['image/png','image/jpeg'].includes(file.type) || !file.size || file.size>2800000)
       throw Error('Kies een PNG- of JPEG-bestand tot 2,8 MB.');
     const pic=await createImageBitmap(file).catch(()=>{throw Error('Dit bestand is geen leesbare afbeelding.')});
     const ratio=pic.width/pic.height;

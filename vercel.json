@@ -6,7 +6,7 @@
   "functions": {
     "api/studio.mjs": {
       "maxDuration": 120,
-      "includeFiles": "{film/prompts/**/*.txt,public/assets/brisket*.webp}"
+      "includeFiles": "{film/prompts/**/*.txt,public/assets/brisket*.webp,node_modules/@ffmpeg-installer/linux-x64/ffmpeg}"
     },
     "api/callback.mjs": {
       "maxDuration": 60
