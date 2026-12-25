@@ -87,6 +87,15 @@ test('one session, fixed film settings, exact quote, PUT without credentials and
   assert.equal(requests.at(-1).init.method, 'DELETE')
 })
 
+test('only the exact delivery distribution can serve completed clips', async t => {
+  const url='https://d8j0ntlcm91z4.cloudfront.net/test.mp4'
+  const links=[url,'https://other.cloudfront.net/test.mp4']
+  mock(t,{jobs_wait:()=>({jobs:[{...complete,result_url:links.shift()}]})})
+  await withProvider(fake,async provider=>{
+    assert.equal((await provider.status(job)).url,url)
+    await assert.rejects(provider.status(job),fail)
+  })
+})
 test('comparison only estimates prices and cannot authorize a render', async t => {
   const { calls } = mock(t, { estimate_video_cost: quote })
   await withProvider(fake, async provider => {

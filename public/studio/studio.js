@@ -18,6 +18,8 @@
   const job = (i=scene) => jobs().find(j=>j.format===format && j.scene===i);
   let state={};
   let format='desktop',scene=1,available=null,locked=false,confirmAction=null;
+  const trial=new URLSearchParams(location.search).get('proef');
+  if(trial==='mobiel')format='mobiel';
   const text = (node,str) => {node.textContent=str};
   function node(tag,parent,str){
     const el=document.createElement(tag);
@@ -145,7 +147,10 @@
     show('save',url);
     const preview=$('preview');
     show('preview',url);
-    if(url && preview.getAttribute('src')!==url)preview.src=url;
+    if(url && preview.getAttribute('src')!==url){
+      preview.src=url;
+      if(trial===format && scene===1) requestAnimationFrame(()=>preview.scrollIntoView({block:'center'}));
+    }
     if(!url)preview.removeAttribute('src');
     if(url)$('save').href=url;else $('save').removeAttribute('href');
     if(current)text($('jobText'),(status[current.status]||status.unknown)+' · '+credits(current.cost)+
