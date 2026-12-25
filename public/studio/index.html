@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#110f0d">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Filmstudio · Vuurpost</title>
+  <link rel="icon" href="/assets/brand.svg">
+  <link rel="preload" href="/assets/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/studio/studio.css">
+  <script defer src="/studio/studio.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="Vuurpost, home"><img src="/assets/brand.svg" alt="" width="31" height="31">VUURPOST</a>
+    <nav aria-label="Studio"><a href="/">Terug naar de winkel <span aria-hidden="true">↗</span></a><button type="button" class="outline" id="logout" hidden>Uitloggen</button></nav>
+  </header>
+  <main>
+    <div id="notice" role="alert" hidden></div>
+    <section id="entrance">
+      <div class="intro">
+        <p class="label">Vuurpost &nbsp; / &nbsp; Beheer</p>
+        <h1>Film<span>studio.</span></h1>
+        <p id="subtitle">Zes scènes van de smoker naar de BBQ-box. Twee films, elk met een eigen kadrering.</p>
+        <div id="access" role="status">Studio laden…</div>
+        <noscript>Schakel JavaScript in voor toegang tot de studio.</noscript>
+        <button id="retry" hidden>Opnieuw verbinden</button>
+        <form id="login" hidden>
+          <label for="password">Beheerderswachtwoord</label>
+          <div class="line"><input id="password" type="password" required autocomplete="current-password"><button>Inloggen</button></div>
+        </form>
+      </div>
+      <div class="contactsheet" aria-label="Zes hoofdstukken in beeld"></div>
+    </section>
+    <section id="session" hidden>
+      <div class="pagehead">
+        <h1>Film<span>studio.</span></h1>
+        <div class="row">
+          <button type="button" id="connect">Koppel Higgsfield</button>
+          <button type="button" class="outline" id="balance" hidden>Saldo ophalen</button>
+          <button type="button" class="text" id="disconnect" hidden>Ontkoppelen</button>
+        </div>
+      </div>
+      <div id="account">
+        <div><small>Higgsfield</small><strong id="linkStatus"></strong></div>
+        <div><small>Tegoed</small><strong id="credits">Onbekend</strong></div>
+        <div><small>Besteed aan films</small><strong id="spent"></strong></div>
+        <div><small>Projectbudget</small><strong id="budget"></strong></div>
+        <div><small>Per opname</small><strong id="limit"></strong></div>
+      </div>
+      <p class="message" id="mode" hidden></p>
+      <div class="format">
+        <div class="row" role="group" aria-label="Beeldformaat">
+          <button type="button" data-format="desktop" aria-pressed="true">Desktop <b>16:9</b></button>
+          <button type="button" data-format="mobiel" aria-pressed="false">Mobiel <b>9:16</b></button>
+        </div>
+        <p id="progress"></p>
+      </div>
+      <div class="workbench">
+        <div id="scenes" role="group" aria-label="Kies een scène"></div>
+        <section id="scene">
+          <figure><img id="image" alt=""><figcaption>Referentiebeeld</figcaption></figure>
+          <div class="sheet">
+            <p class="label" id="chapter"></p>
+            <h2 id="title"></h2>
+            <p id="description"></p>
+            <div class="job" id="job" hidden>
+              <p id="jobText"></p>
+              <div class="row">
+                <button class="outline" id="refresh">Status ophalen</button>
+                <a class="button" id="save" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Open video om op te slaan ↗</a>
+              </div>
+            </div>
+            <div id="order" hidden>
+              <p id="startHint"></p>
+              <div id="uploader" hidden>
+                <label for="frame">Laatste beeld van de vorige scène</label>
+                <input type="file" id="frame" accept="image/png,image/jpeg" aria-describedby="frameHint">
+                <small id="frameHint"></small>
+              </div>
+              <button id="quote">Bereken kosten</button>
+              <small>Een prijsopgave kost geen credits.</small>
+            </div>
+            <p id="wait" class="message" hidden></p>
+          </div>
+        </section>
+      </div>
+      <details>
+        <summary>Hoe maak ik van zes clips één film?</summary>
+        <p>Begin bij Brisket. Controleer de prijs en bevestig elke betaalde opname afzonderlijk. Haal de status op en sla de afgeronde video als MP4 op. Herhaal dit per formaat, telkens in volgorde.</p>
+        <p>Gebruik voor de volgende opname het laatste echte frame uit de voorgaande video. Met de lokale filmhulp haal je dat uit het bronbestand, bijvoorbeeld met <code>node film.cjs frames desktop 01</code>. Controleer de overgang voordat je doorgaat.</p>
+        <p>De studio past de winkel niet automatisch aan. Controleer eerst de twaalf bestanden met de filmhulp en neem de goedgekeurde versie op in een nieuwe uitgave van de webshop.</p>
+      </details>
+    </section>
+    <p id="activity" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="confirmation" aria-labelledby="question">
+    <p class="label" id="which"></p>
+    <h2 id="question">Opname starten?</h2>
+    <p id="charge"></p>
+    <p id="caution"></p>
+    <div class="row"><button id="cancel" class="outline" autofocus>Annuleren</button><button id="accept">Bevestigen</button></div>
+  </dialog>
+</body>
+</html>

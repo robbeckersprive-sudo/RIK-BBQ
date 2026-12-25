@@ -1,0 +1,63 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/studio.mjs": {
+      "maxDuration": 120,
+      "includeFiles": "{film/prompts/**/*.txt,public/assets/brisket*.webp}"
+    },
+    "api/callback.mjs": {
+      "maxDuration": 60
+    },
+    "api/demo-order.mjs": {
+      "includeFiles": "public/{actions,catalog}.js"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/bestellen",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/studio",
+      "destination": "/studio/index.html"
+    },
+    {
+      "source": "/api/higgsfield/callback",
+      "destination": "/api/callback"
+    },
+    {
+      "source": "/api/higgsfield/client.json",
+      "destination": "/api/client"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+# Vuurpost · RIK BBQ
+
+[Winkel](https://rik-bbq.vercel.app/) · [Box samenstellen](https://rik-bbq.vercel.app/bestellen) · [Filmstudio](https://rik-bbq.vercel.app/studio) · [Montagehandleiding](film/LEESMIJ.md)
+
+De demo combineert tien gerechten, een scrollverhaal in zes hoofdstukken en een bestelroute met testbetaling. Zolang de twaalf clips ontbreken, gebruikt de winkel aparte productfoto’s voor brede en verticale schermen. De filmstudio hoort bij dezelfde Vercel-app. Winkelbezoekers kunnen geen renders starten.
+
+## Studio activeren op Vercel
+
+De repository bevat de build en routes in `vercel.json`. Gebruik de projectroot met framework **Other**. De website en de testkassa werken ook zonder studio-instellingen.
+
+1. Maak voor deze studio een aparte persistente **Upstash Redis**-database met uitgeschakelde automatische verwijdering bij een volle database. Gebruik één primaire regio. Bewaar de database tussen deployments. De boekhouding van de gereserveerde credits staat hierin.
+2. Open **Settings → Environment Variables** van het project `rik-bbq`. Stel de volgende waarden uitsluitend in voor **Production**. Markeer de drie geheimen als sensitive. Zet nooit wachtwoorden, sleutels of exports in Git, chat of frontendcode.
+
+| Variabele | Waarde |
+| --- | --- |
+| `RIK_ORIGIN` | `https://rik-bbq.vercel.app` of het exacte vaste HTTPS-domein, zonder slash achteraan |
+| `RIK_ADMIN_SECRET` | Geheim beheerderswachtwoord uit de eerste opdracht hieronder. Bewaar dit in een wachtwoordmanager |
+| `RIK_OAUTH_KEY` | Afzonderlijke geheime encryptiesleutel uit de tweede opdracht. Precies 32 bytes als standaard base64 inclusief afsluitende = |
+| `UPSTASH_REDIS_REST_URL` | REST URL van de database, zonder slash achteraan, op een subdomein van upstash.io |
+| `UPSTASH_REDIS_REST_TOKEN` | Geheim REST-token met lees- en schrijfrechten |
+| `RIK_ENABLE_RENDER` | Begin met `false`. Alleen exact `true` opent de opnamestappen |
+| `RIK_MAX_CREDITS` | Optioneel. Standaard en bovengrens 55 per opname |
+| `RIK_BUDGET_CREDITS` | Optioneel. Standaard en bovengrens 660 voor beide films samen |
+
+Maak de twee waarden afzonderlijk aan in een privéterminal met Node.js. Kopieer elke uitvoer alleen naar de bedoelde geheime variabele en de eigen wachtwoordmanager.
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+```
+
+3. Start na aanpassing van de variabelen een nieuwe Production-deployment. Open `/studio` op exact het ingestelde domein en log in met het beheerderswachtwoord. Gebruik een browser en netwerk waarop je toegang tot Higgsfield hebt. Kies **Higgsfield koppelen**, verleen daar toegang voor het juiste account en controleer na terugkeer het tegoed. Voor deze stap zijn geen betaalde videoaanvragen nodig.
+4. Zet voor de opnamen `RIK_ENABLE_RENDER=true` en voer opnieuw een deployment uit. Iedere opname vraagt een eigen bevestiging met de actuele prijs. Zet de schakelaar na afloop terug op `false` en voer opnieuw een deployment uit. Ontkoppelen verwijdert de lokale machtiging. Trek bij beëindiging ook de toestemming bij Higgsfield in.
+
+De [officiële Higgsfield-koppeling](https://higgsfield.ai/creator-hub/help-center/integrations/how-do-i-connect-higgsfield-to-ai-agent) vraagt een eigen aanmelding. De kosten gaan van het [gekoppelde Higgsfield-tegoed](https://higgsfield.ai/creator-hub/help-center/integrations/what-is-higgsfield-mcp). Er is geen toegang tot andere apps nodig.
+
+## Twee scrollfilms maken
+
+- Kies Desktop 16:9 of Mobiel 9:16. Elke reeks heeft zes doorlopende scènes. Het openingsbeeld en de twaalf opdrachten staan vast. De adapter vraagt Seedance 2.0 om één opname van acht seconden op 1080p per start.
+- Bij een prijsaanvraag gaat het eerste beeld naar de mediabibliotheek van Higgsfield. De prijsopgave geldt vijf minuten en is aan één beheersessie en verbinding gebonden. Annuleren start geen video. Het geüploade beeld kan wel in de mediabibliotheek blijven staan.
+- Sla een gereed resultaat op in bijvoorbeeld `film/bron/desktop/01.mp4`. Voer in de map `film` de opdracht `node film.cjs frames desktop 01` uit. Gebruik het laatste beeld als invoer voor scène 02. Volg de [instructies voor beide formaten en de eindmontage](film/LEESMIJ.md). Gebruik alleen eigen BBQ-beelden. De studio accepteert één JPEG of PNG tot 2,8 MB in de juiste verhouding.
+- Controleer de aansluitingen en publiceer daarna de nieuw aangemaakte webclips en `public/films.js` samen via Git. De bronbestanden en lokale controlebeelden blijven buiten de repository. De studio publiceert zelf geen uploads.
+
+## Beveiliging en storingen
+
+De server accepteert alleen de vastgelegde bewerkingen voor deze productie. De browser ontvangt geen OAuth-tokens, Redis-sleutels of algemene doorstuurfunctie. De studio gebruikt een beveiligde cookie van vier uur, herkomstcontrole, een limiet op inlogpogingen en OAuth met PKCE. De tokenopslag gebruikt AES-256-GCM. Bescherm toegang tot Vercel, Redis en de repository. Een wisseling van de encryptiesleutel vereist opnieuw verbinden.
+
+- **Studio nog niet ingericht** — controleer het productiedomein en de vijf verplichte waarden. Op previews en de lokale server blijft de studio uitgeschakeld.
+- **Aanmelden mislukt** — na configuratie moet `/api/higgsfield/client.json` openbaar leesbare JSON met de juiste callback opleveren. De server verwacht OAuth-discovery, S256 en ondersteuning voor een client-ID als metadata-URL. De callback is `/api/higgsfield/callback`. Externe inlogdomeinen buiten Higgsfield worden geweigerd. De compatibiliteit met het concrete account vereist een live controle.
+- **Upload geweigerd** — de adapter accepteert standaard HTTPS-media op subdomeinen van higgsfield.ai. Alleen als Higgsfield de exacte AWS S3-uploadhost bevestigt, kan `HIGGSFIELD_UPLOAD_HOST` die ene hostnaam bevatten, zonder schema of pad. De PUT vereist een ondertekende URL. Gebruik geen jokertekens. Afwijkende resultaatdomeinen vereisen een geverifieerde aanpassing van de adapter.
+- **Prijs gewijzigd of onvoldoende saldo** — er wordt geen start verzonden. Een nieuwe prijsaanvraag vergelijkt de kosten opnieuw met saldo, limiet per opname en totaalbudget.
+- **Status onbekend** — controleer de opdracht in het gekoppelde account. De server boekt het geschatte bedrag vóór verzending en herhaalt geen onzekere start. De scène blijft geblokkeerd totdat de beheerder de boeking heeft gecontroleerd. Ook mislukte pogingen tellen conservatief mee. Wis het register niet. Een reservering is geen factuur. Uitgaven buiten deze studio vallen buiten de limiet.
+- De OAuth- en providertests gebruiken gesimuleerde antwoorden. Controleer aanmelding, saldo en een eerste offerte voordat je de eerste betaalde scène bevestigt. Het resultaat kan een tijdelijke downloadlink zijn. Bewaar het bronbestand tijdig.
+
+## Ontwikkelen en testen
+
+Gebruik Node.js 22 met npm. De lokale server luistert alleen op [127.0.0.1:4188](http://127.0.0.1:4188). Het testcommando doet geen betaalde aanvragen.
+
+```sh
+npm ci
+npm test
+npm run build
+npm start
+```
+
+`public/` bevat de site en de studio-interface. De build kopieert deze naar `dist/`. De serverfuncties staan in `api/`, de private modules in `lib/`. Lettertype- en pictogramlicenties staan bij de bestanden in `public/assets/`.
+
+## Voor de eerste echte bestelling
+
+Vuurpost is een werknaam. Test met postcode **1234 AB** en gebruik fictieve klantgegevens. **9999 ZZ** valt buiten het testgebied. De kassa verstuurt de postcode, productregels, het gekozen tijdvak, een testreferentie, het bedrag en het testscenario. Naam en straatadres blijven in de browser. De server verifieert de gegevens met voorbeeldprijzen en voorraad. Er vindt geen betaling, reservering, e-mail of bezorging plaats.
+
+Vervang voor verkoop de voorbeeldgegevens door bevestigde porties, prijzen, allergenen, bewaar- en opwarminstructies per gerecht en werkelijke bezorggebieden en tijdvakken. Sluit een betaalprovider, orderopslag, voorraadbeheer, bevestigingen en bezorging aan. Controleer bedrijfsgegevens, voorwaarden en privacyinformatie. De demo vraagt zoekmachines de site niet te indexeren.
