@@ -79,7 +79,7 @@ test('Host, omgeving, sessie, oorsprong en gescheiden configuratie worden afgedw
   for(const patch of [{ROOK_MOLLIE_TEST:''},{RGSETUP_SUPABASE_PROJECT_REF:'unexpected'},{MOLLIE_TEST_API_KEY:'live_'+'fixture'.repeat(4)},
     {ROOK_MOLLIE_TEST_DB_PASSWORD:undefined,ROOK_POSTGRES_URL:'unused'}]){
     const r=await call('setup',{}, {env:patch})
-    assert.equal(r.code,503);assert.equal(r.data.code,patch.MOLLIE_TEST_API_KEY?'KEY_FORMAT':'CONFIG')
+    assert.equal(r.code,503);assert.equal(r.data.code,patch.MOLLIE_TEST_API_KEY?'KEY_TYPE':'CONFIG')
   }
   assert.equal(state.connects,0)
   const missing={env:{MOLLIE_TEST_API_KEY:undefined}}
@@ -180,6 +180,30 @@ test('Een afwijkend bedrag kan nooit betaald opleveren',async()=>{
   assert.equal((await call('new',{id})).code,409)
 })
 
+test('Alleen één volledige testsleutel mag na plakken naar de test-API',async()=>{
+  const {inspectProvider}=await import('../diagnose.mjs')
+  const good=env.MOLLIE_TEST_API_KEY+'-A_1'
+  let calls=0
+  const mock=async(url,opt)=>{
+    calls++
+    assert.equal(opt.headers.Authorization,'Bearer '+good)
+    assert.equal(opt.method,'GET')
+    return Response.json(url.endsWith('/profiles/me')?{id:'pfl_mock'}:{_embedded:{methods:[]}})
+  }
+  for(const raw of ['"'+good+'"', " MOLLIE_TEST_API_KEY='"+good+"'\r\n", 'Bearer '+good])
+    assert.equal(await inspectProvider(raw,mock),'ACCEPTED NO NO NO')
+  assert.equal(calls,6)
+  for(const raw of ['"live_'+good+'"','access_'+good,'OTHER='+good,'test_***',good+'\n'+good,good+' other','test_short',good+'!']){
+    assert.match(await inspectProvider(raw,mock),/^KEY_(TYPE|FORMAT)$/)
+    const {call,state}=fixture()
+    const result=await call('start',request(),{env:{MOLLIE_TEST_API_KEY:raw}})
+    assert.equal(result.code,503)
+    assert.equal(state.connects,0)
+    assert.equal(state.posts.length,0)
+  }
+  assert.equal(calls,6)
+})
+
 test('Profielcontrole leest alleen het profiel en de methoden en geeft nooit sleutels terug',async()=>{
   const {inspectProvider}=await import('../diagnose.mjs')
   const seen=[]
@@ -188,8 +212,8 @@ test('Profielcontrole leest alleen het profiel en de methoden en geeft nooit sle
     return Response.json(url.endsWith('/profiles/me')?{id:'pfl_mock'}:{_embedded:{methods:[{id:'ideal'},{id:'creditcard'},{id:'other'}]}})
   }
   assert.equal(await inspectProvider(undefined,transport),'KEY_REQUIRED')
-  assert.equal(await inspectProvider('live_'+'fixture'.repeat(4),transport),'KEY_FORMAT')
-  assert.equal(await inspectProvider('access_'+'fixture'.repeat(4),transport),'KEY_FORMAT')
+  assert.equal(await inspectProvider('live_'+'fixture'.repeat(4),transport),'KEY_TYPE')
+  assert.equal(await inspectProvider('access_'+'fixture'.repeat(4),transport),'KEY_TYPE')
   assert.equal(seen.length,0)
   assert.equal(await inspectProvider(' '+env.MOLLIE_TEST_API_KEY+'\n',transport),'ACCEPTED YES NO YES')
   assert.deepEqual(seen,[['/v2/profiles/me','GET'],['/v2/methods','GET']])

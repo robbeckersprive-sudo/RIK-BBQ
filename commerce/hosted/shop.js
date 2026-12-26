@@ -53,7 +53,8 @@
     const login = hosted && error?.status === 401
     const needsKey = hosted && error?.status === 503 && error.code === 'KEY_REQUIRED'
     const problem = hosted && error?.status === 503 && ({
-      KEY_FORMAT:['Controleer de testsleutel','Gebruik in Vercel alleen de Test API key van je Mollie-profiel. Die begint met test_. Sla de wijziging op en kies Redeploy.'],
+      KEY_TYPE:['Andere sleutel nodig','Vercel herkent geen sleutel die met test_ begint. Gebruik de Test API key van je Mollie-profiel. Sla de wijziging op en kies Redeploy.'],
+      KEY_FORMAT:['Controleer de testsleutel','Controleer of je de volledige Test API key hebt geplakt, zonder maskering of extra tekst. Sla de wijziging op in Vercel en kies Redeploy.'],
       DENIED:['Mollie weigert toegang','Controleer of de Test API key in Vercel nog geldig is voor dit Mollie-profiel.'],
       DATABASE:['Geen databaseverbinding','De testdatabase kon niet worden geopend. Probeer het later opnieuw.'],
       CONFIG:['Proef nog niet ingericht','Controleer in Vercel de instellingen voor de Mollie-testomgeving en de aparte testdatabase. Je kunt de keuken gewoon blijven gebruiken.']

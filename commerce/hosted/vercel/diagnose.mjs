@@ -6,7 +6,7 @@ import {quote} from '../checkout.mjs'
 export async function inspectProvider(testKey,fetchImpl) {
   if(!testKey)return 'KEY_REQUIRED'
   let provider
-  try { provider=hostedMollie({testKey,fetchImpl}) } catch {return 'KEY_FORMAT'}
+  try { provider=hostedMollie({testKey,fetchImpl}) } catch(e) {return e?.code==='KEY_TYPE'?'KEY_TYPE':'KEY_FORMAT'}
   let stage='PROFILE'
   try {
     await provider.profile()

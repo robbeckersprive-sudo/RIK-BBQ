@@ -79,7 +79,8 @@ export function endpoint({env=process.env,authenticate=kitchenAccess,connect=ope
           reason='DATABASE'
           database??=connect(config)
           instance=service(database,api)
-        } catch {
+        } catch(e) {
+          if(reason==='KEY_FORMAT' && e?.code==='KEY_TYPE')reason='KEY_TYPE'
           console.warn('RGTEST-INIT '+reason)
           return send(503,webhook?{}:{code:reason,error:'De proef kon niet starten.'})
         }

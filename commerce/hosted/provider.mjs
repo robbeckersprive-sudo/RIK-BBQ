@@ -58,13 +58,20 @@ function normalize(raw, expected) {
 export const hostedOrigin = 'https://www.rookgoed.nl'
 export function createMollie(options) { return client(options, false) }
 export function hostedMollie({testKey,fetchImpl} = {}) {
-  // Het dashboard kan bij plakken een spatie of regeleinde meenemen.
-  const key=typeof testKey==='string'?testKey.trim():testKey
+  // Accepteer één geplakte waarde of de overeenkomstige regel uit een .env.
+  // Geen vrije tekst doorzoeken, sleutels samenvoegen of een prefix toevoegen.
+  const key=typeof testKey==='string' ? testKey.trim()
+    .replace(/^(?:MOLLIE_TEST_API_KEY[ \t]*=[ \t]*|Bearer[ \t]+)/,'')
+    .replace(/^(['"])([^\r\n'"]*)\1$/,'$2').trim() : ''
+  if(!key.startsWith('test_')){
+    throw Object.assign(new Error('Gebruik de Test API key van je betaalprofiel.'),{code:'KEY_TYPE'})
+  }
   return client({testKey:key,fetchImpl,callbackOrigin:hostedOrigin}, true)
 }
 
 function client({testKey, callbackOrigin, fetchImpl = globalThis.fetch, signal} = {}, hosted) {
-  if (!matches(/^test_[A-Za-z0-9]{20,128}$/, testKey) ||
+  const pattern=hosted ? /^test_[A-Za-z0-9_-]{20,256}$/ : /^test_[A-Za-z0-9]{20,128}$/
+  if (!matches(pattern, testKey) ||
       (hosted ? callbackOrigin !== hostedOrigin : !matches(/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.trycloudflare\.com$/, callbackOrigin)) ||
       typeof fetchImpl !== 'function') {
     throw new Error('Controleer de testsleutel en het tijdelijke HTTPS-adres van de proef.')
