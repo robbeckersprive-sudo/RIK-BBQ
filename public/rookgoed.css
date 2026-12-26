@@ -2,7 +2,7 @@
 :root{--ink:#151310;--orange:#ff542e;--cream:#fff1db;--paper:#fff1db;--display:DM,Arial,sans-serif;--body:DM,Arial,sans-serif;--r:12px;--hdr:clamp(86px,11svh,117px);--edge:clamp(24px,5.25vw,124px)}
 body{background:var(--ink)}h1,h2,h3,.stamp{font-family:var(--body);font-weight:820;text-transform:none;letter-spacing:-.05em;line-height:1}
 /* Toon de juiste route zodra de kaart is opgebouwd. Wacht niet op de film. */
-body.booting :is(#topnav,main,footer,.skip){display:none}
+body.booting :is(main,footer,.skip){display:none}
 .opening{min-height:100svh;display:grid;place-items:center;align-content:center;gap:22px;padding:24px;text-align:center}
 .opening img{filter:drop-shadow(0 0 24px #ff542e88)}
 .opening a{color:#ff8964;text-decoration:underline;text-underline-offset:4px}
@@ -21,6 +21,8 @@ body.booting :is(#topnav,main,footer,.skip){display:none}
 .brand{--mark:clamp(170px,15.2vw,264px);position:relative;width:var(--mark);height:72px;display:flex;align-items:center;color:var(--cream)}
 #brandMark{display:block;width:100%;margin-top:-10px}
 #brandMark>img{width:100%;transform:none}
+#brandMark [data-part^="ember-"]{pointer-events:none}
+@media(prefers-reduced-motion:reduce){#brandMark [data-part^="ember-"]{display:none!important}}
 .brand small{position:absolute;left:1px;bottom:calc(50% - var(--mark)*.147);font:700 clamp(10px,.92vw,16px)/1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.155em;white-space:nowrap;transition:opacity .15s}
 .brand[data-mark=morph] small,.brand:not([data-mark]) small{opacity:0}
 .brand[data-mark=small] small{font-size:0;left:29%;bottom:calc(50% + 5px);translate:0 50%}
