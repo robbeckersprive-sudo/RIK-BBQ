@@ -7,12 +7,12 @@
     "api/orders.mjs": {
       "maxDuration": 60,
       "regions": ["fra1"],
-      "includeFiles": "{node_modules/@medusajs/order/dist/**/*.js,public/catalog.js}"
+      "includeFiles": "{node_modules/@medusajs/order/dist/**/*.js,public/catalog.js,lib/supabase-root.crt}"
     },
     "api/keuken.mjs": {
       "maxDuration": 60,
       "regions": ["fra1"],
-      "includeFiles": "{node_modules/@medusajs/order/dist/**/*.js,public/catalog.js}"
+      "includeFiles": "{node_modules/@medusajs/order/dist/**/*.js,public/catalog.js,lib/supabase-root.crt}"
     },
     "api/studio.mjs": {
       "maxDuration": 120,
