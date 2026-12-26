@@ -56,7 +56,7 @@
         blocked = !!isBlocked();
       } catch (_) { geometry = {}; blocked = true; }
       const diameter = Number(geometry.diameter) || 0;
-      const mode = diameter < 12 ? 'static' : diameter < 20 || !geometry.flameSpace ? 'glow' :
+      const mode = diameter < 6 ? 'static' : diameter < 7 || !geometry.flameSpace ? 'glow' :
         geometry.smokeSpace ? 'full' : 'flame';
       const focused = document.activeElement;
       blocked = blocked || !!focused?.matches?.('input:not([type="hidden"]), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]') ||

@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
 const source = await readFile(new URL('../public/ember.js', import.meta.url), 'utf8');
+const markSource = await readFile(new URL('../public/rookgoed.js', import.meta.url), 'utf8');
 const key = 'rookgoed:ember:1';
 
 function fixture({ reduced = false, storageFails = false, seed } = {}) {
@@ -197,8 +198,9 @@ test('De laatste toegestane sequentie mag haar volle 4,2 seconden afspelen', () 
 
 test('Diameter en vrije ruimte kiezen statisch, gloed, vlam of volledig', () => {
   for (const [diameter, flameSpace, smokeSpace, expected] of [
-    [11.99, true, true, null], [12, true, true, 'glow'], [19.99, true, true, 'glow'],
-    [20, false, true, 'glow'], [20, true, false, 'flame'], [20, true, true, 'full']
+    [5.99, true, true, null], [6, true, true, 'glow'], [6.99, true, true, 'glow'],
+    [7, false, true, 'glow'], [7, true, false, 'flame'], [7, true, true, 'full'],
+    [20, true, true, 'full']
   ]) {
     const f = fixture(), controller = f.mount();
     f.size({ diameter, flameSpace, smokeSpace }); f.tick(3000);
@@ -207,10 +209,49 @@ test('Diameter en vrije ruimte kiezen statisch, gloed, vlam of volledig', () => 
   }
 });
 
+test('Normale desktop- en mobiele kooltjes krijgen de volledige sequentie met dezelfde timing', () => {
+  for (const diameter of [7.52, 9.16, 11.69, 14.10]) {
+    const f = fixture(), controller = f.mount();
+    f.size({ diameter });
+    f.tick(2999); assert.equal(f.plays.length, 0, `Nog geen vroege start bij ${diameter}px`);
+    f.tick(1);
+    assert.deepEqual(f.plays, [{ mode: 'full', at: 3000 }], `Vlam en rook bij ${diameter}px`);
+    const stops = f.stops.length;
+    f.tick(4199); assert.equal(f.stops.length, stops, `Volledige duur bij ${diameter}px`);
+    f.tick(1); assert.equal(f.stops.length, stops + 1);
+    assert.equal(f.saved().count, 1);
+    controller.destroy();
+
+    const quiet = fixture({ reduced: true }), quietController = quiet.mount();
+    quiet.size({ diameter }); quiet.tick(100000);
+    assert.equal(quiet.plays.length, 0, `Reduced motion blijft statisch bij ${diameter}px`);
+    assert.equal(quiet.timers.size, 0);
+    quietController.destroy();
+  }
+});
+
+test('Gedeelde effectgeometrie houdt kleine vlam en rook leesbaar zonder het grote logo te vergroten', () => {
+  const global = {};
+  runInNewContext(markSource, { window: global });
+  const geometry = global.RookgoedMark.emberGeometry;
+  for (const diameter of [7, 7.52, 9.16, 11.69, 14.10]) {
+    const shape = geometry(diameter);
+    assert.ok(shape.flameScale >= 1 && shape.flameScale <= 1.75);
+    assert.ok(shape.smokeScale >= 1 && shape.smokeScale <= 1.6);
+    assert.ok(shape.flameRise >= 5.5, `Leesbare vlam bij ${diameter}px`);
+    assert.ok(shape.smokeRise >= 14, `Leesbare rook bij ${diameter}px`);
+    assert.ok(shape.flameRise <= Math.max(7.5, diameter * .5), 'De gereserveerde vlamruimte blijft compact');
+    assert.ok(shape.rightExtent > 0 && shape.rightExtent <= diameter * 1.35);
+  }
+  const large = geometry(28);
+  assert.equal(large.flameScale, 1, 'Het bestaande grote effect houdt zijn maat');
+  assert.equal(large.smokeScale, 1);
+});
+
 test('Verkleinen onderbreekt veilig en meet een nieuwe stabiele periode', () => {
   const f = fixture(), controller = f.mount();
   f.tick(3000); assert.equal(f.plays[0].mode, 'full');
-  f.size({ diameter: 16 });
+  f.size({ diameter: 6.5 });
   f.tick(44999); assert.equal(f.plays.length, 1);
   f.tick(1); assert.equal(f.plays[1].mode, 'glow');
   controller.destroy();
