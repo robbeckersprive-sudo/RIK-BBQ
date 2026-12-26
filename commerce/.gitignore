@@ -1,0 +1,6 @@
+.medusa/
+build/
+.cache/
+uploads/
+*.tsbuildinfo
+static/

@@ -118,6 +118,27 @@
     return ()=>target?.focus({preventScroll:true});
   }});
   const story=createStory({products,icon,openProduct,add,goMenu,brand,tasting});
+  if(window.rookCheckoutMode==='request'){
+    $('[data-faq=order]').textContent='Stel je box samen, vul je adres in en kies een voorkeursdag. Controleer het totaal en vraag je box aan. Je ziet meteen je aanvraagnummer. In deze testomgeving betaal je niets en wordt er niets bezorgd.';
+    $('[data-faq=delivery]').textContent='Vul je postcode in bij Bezorging. Je ziet het testtarief en de mogelijke bezorgdagen voordat je de aanvraag verstuurt. De gekozen dag is een voorkeur.';
+    $('[data-faq=support]').textContent='Vermeld bij een vraag over je box ook je aanvraagnummer.';
+  }
+  if(window.rookCheckoutMode==='pay'){
+    $('[data-faq=order]').textContent='Stel je box samen, vul je adres in en kies een voorkeursdag. Controleer het totaal en ga naar de betaalpagina. Je ziet je bestelnummer zodra je betaling is bevestigd. In deze testomgeving wordt niets afgeschreven of bezorgd.';
+    $('[data-faq=delivery]').textContent='Na de postcodecontrole zie je meteen de mogelijke voorkeursdagen en het testtarief voor gekoelde bezorging.';
+    $('[data-faq=support]').textContent='Gaat je vraag over een bestelling? Vermeld dan ook je bestelnummer.';
+    window.addEventListener('rookfaq',()=>section($('#vragen')).focus({preventScroll:true}));
+  }
+  if(window.rookCommerce){
+    window.addEventListener('rookcatalog',()=>{
+      renderMenu();
+      story.refresh();
+      window.dispatchEvent(new Event('cartchange'));
+    });
+    window.addEventListener('rookconflict',e=>{
+      if(!document.querySelector('dialog[open]'))tasting.message(e.detail);
+    });
+  }
   const direct=location.protocol!=='file:';
   const menuURL=direct?'/bestellen':'#bestellen',homeURL=direct?'/':location.href.split('#')[0];
   history.scrollRestoration='manual';

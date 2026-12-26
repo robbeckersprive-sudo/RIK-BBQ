@@ -109,6 +109,10 @@ def check_size(browser, w, h):
             page.locator('[name='+key+']').fill(value)
         assert page.locator('[aria-invalid=true]').count() == 0
         press('.vo-primary')
+        assert page.locator('.rg-ticket li img').count() == 9
+        assert '145,65' in page.locator('.rg-ticket .rg-total').inner_text()
+        assert page.locator('.rg-progress .lit').count() == 3
+        assert page.locator('[data-vo=pay],[data-vo=request]').count() == 0
         draft = urlparse(page.locator('.vo-primary').get_attribute('href'))
         assert draft.scheme == 'mailto' and draft.path == 'robbeckers.prive@gmail.com'
         body = parse_qs(draft.query)['body'][0]

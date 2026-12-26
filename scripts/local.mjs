@@ -65,6 +65,28 @@ const server = createServer(async (req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer')
   try {
     const { pathname } = new URL(req.url, 'http://127.0.0.1')
+    if (['request','pay'].includes(process.env.ROOK_CHECKOUT)) {
+      if (pathname === '/checkout-mode.js') {
+        res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
+        return res.end("window.rookCheckoutMode = '"+process.env.ROOK_CHECKOUT+"'")
+      }
+      if (pathname === '/api/ideal-ready' && process.env.ROOK_LOCAL_PANEL === '1' &&
+          process.env.ROOK_PAY_MODE === 'mollie-test' && req.method === 'GET') {
+        let ready = false
+        try {
+          const response = await fetch('http://127.0.0.1:4497/ready', {
+            redirect:'error', signal:AbortSignal.timeout(7000)
+          })
+          ready = response.ok && (await response.json()).ready === true
+        } catch { /* Paneel of tunnel is nog niet bereikbaar. */ }
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        return res.end(JSON.stringify({ready}))
+      }
+      if (pathname === '/api/commerce') {
+        const { default: commerce } = await import('../api/commerce.mjs')
+        return await commerce(req, res)
+      }
+    }
     // Strictly offline preview. Never import the real studio handler here.
     if (pathname === '/api/studio') {
       res.writeHead(200, { 'Content-Type': 'application/json' })

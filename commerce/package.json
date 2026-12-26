@@ -1,0 +1,41 @@
+{
+  "name": "rookgoed-commerce",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "build": "medusa build",
+    "start": "medusa start",
+    "dev": "medusa develop",
+    "migrate": "medusa db:migrate && node migrate.mjs",
+    "preview": "node preview.mjs",
+    "seed": "medusa exec ./src/scripts/seed.ts",
+    "test": "node -r ts-node/register/transpile-only checks/delivery.cjs && node -r ts-node/register/transpile-only checks/mollie.cjs && node checks/gateway.cjs && node checks/test-connect.cjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@medusajs/admin-sdk": "2.25.5",
+    "@medusajs/cli": "2.25.5",
+    "@medusajs/framework": "2.25.5",
+    "@medusajs/medusa": "2.25.5",
+    "@swc/core": "^1.10.0",
+    "pg": "^8.13.1",
+    "posthog-node": "^5.57.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@swc/cli": "^0.7.0",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.11.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.0"
+  }
+}

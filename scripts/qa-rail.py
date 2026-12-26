@@ -16,7 +16,15 @@ def check(browser, width, height):
     page.set_default_timeout(12000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.on('request', lambda r: errors.append(r.method) if r.method == 'POST' else None)
+    def permitted(route):
+        req=route.request
+        if req.method=='POST':
+            allowed=base=='http://127.0.0.1:4490/' and req.url==base+'api/commerce' and req.post_data_json.get('action') in ('setup','sync','delivery')
+            if not allowed:
+                errors.append('Onverwacht POST-verzoek')
+                return route.abort()
+        return route.continue_()
+    page.route('**/*',permitted)
 
     def capture(name):
         if evidence:

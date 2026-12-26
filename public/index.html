@@ -26,11 +26,15 @@
   <link rel="stylesheet" href="serve.css">
   <link rel="stylesheet" href="navigation.css">
   <link rel="stylesheet" href="panels.css">
+  <link rel="stylesheet" href="checkout.css">
   <script defer src="rookgoed.js"></script>
   <script defer src="identity.js"></script>
   <script defer src="icons.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="panels.js"></script>
+  <script defer src="checkout-mode.js"></script>
+  <script defer src="commerce.js"></script>
+  <script defer src="checkout.js"></script>
   <script defer src="order.js"></script>
   <script defer src="films.js"></script>
   <script defer src="frames.js"></script>
@@ -215,7 +219,7 @@
         <div class="faqList">
           <details>
             <summary>Hoe bestel ik mijn BBQ-box?</summary>
-            <p>Kies je gerechten en controleer je box. Open de ingevulde e-mail of kopieer de aanvraag naar je eigen mail. Verstuur die zelf naar ons. We bevestigen per e-mail de beschikbaarheid, de bezorging, het totaalbedrag en de manier van betalen.</p>
+            <p data-faq="order">Kies je gerechten en controleer je box. Open de ingevulde e-mail of kopieer de aanvraag naar je eigen mail. Verstuur die zelf naar ons. We bevestigen per e-mail de beschikbaarheid, de bezorging, het totaalbedrag en de manier van betalen.</p>
             <button type="button" class="textAction" data-panel="cart">Bekijk je box <i data-icon="arrow-right"></i></button>
           </details>
           <details>
@@ -224,7 +228,7 @@
           </details>
           <details>
             <summary>Wat kost de bezorging en wanneer komen jullie?</summary>
-            <p>Dat hangt af van je adres en het bezorgmoment. We stemmen de bezorging met je af en bevestigen de kosten per e-mail voordat je betaalt.</p>
+            <p data-faq="delivery">Dat hangt af van je adres en het bezorgmoment. We stemmen de bezorging met je af en bevestigen de kosten per e-mail voordat je betaalt.</p>
             <button type="button" class="textAction" data-panel="delivery">Over de bezorging <i data-icon="arrow-right"></i></button>
           </details>
           <details>
@@ -243,7 +247,7 @@
           </details>
           <details id="contact">
             <summary>Hoe kan ik jullie bereiken?</summary>
-            <p>Mail ons op <a href="mailto:robbeckers.prive@gmail.com">robbeckers.prive@gmail.com</a>. Gaat je vraag over een bestaande aanvraag? Reageer dan op die e-mail.</p>
+            <p>Mail ons op <a href="mailto:robbeckers.prive@gmail.com">robbeckers.prive@gmail.com</a>. <span data-faq="support">Gaat je vraag over een bestaande aanvraag? Reageer dan op die e-mail.</span></p>
           </details>
         </div>
       </div>

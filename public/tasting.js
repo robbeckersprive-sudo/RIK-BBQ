@@ -64,6 +64,7 @@ window.createTasting=function(icon){
       (dir<0?'Minder ':'Meer ')+p.name+'">'+icon(dir<0?'minus':'plus')+'</button>';
   }
   function picker(p){
+    if(!p.stock)return '<strong>Uitverkocht</strong>';
     return '<div class="dishPick" data-pick="'+p.id+'">'+adjust(p,-1)+'<b></b>'+
       '<button class="plusBtn" aria-label="'+p.name+' toevoegen" data-add="'+p.id+'">'+icon('plus')+'</button></div>';
   }
@@ -79,6 +80,10 @@ window.createTasting=function(icon){
     const cta=$('.copy .mainCta'), group=$('.heroPick');
     const active=document.activeElement, focused=group.contains(active)||active===cta;
     const pending=qty>=current.stock;
+      if(cta.dataset.add){
+        cta.disabled=!current.stock;
+        if(!current.stock)cta.textContent='Uitverkocht';
+      }
     cta.hidden=!!qty;
     group.hidden=!qty;
     spot.disabled=pending;
@@ -98,7 +103,8 @@ window.createTasting=function(icon){
     if(current)syncScene(cart[current.id]||0);
     for(const b of buttons){
       const p=items.get(b.dataset.id), n=cart[p.id]||0;
-      if(b.dataset.count===String(n))continue;
+      if(b.dataset.count===String(n)&&b.dataset.price===String(p.price))continue;
+      b.dataset.price=p.price;
       b.dataset.count=n;
       b.querySelector('b').textContent=n||'';
       b.setAttribute('aria-label','Naar '+p.name+', '+money(p.price)+(n?', '+n+' in je box':''));
@@ -193,6 +199,13 @@ window.createTasting=function(icon){
       $('.cartOpen').focus({preventScroll:true});
     }else dismiss();
   }
-  function limit(p){announce('Maximaal '+p.stock+' porties '+p.name+' per box.')}
-  return {rail,reveal,picker,scene,sync,dismiss,receipt,offerReceipt,undo,limit};
+  function message(text){
+    dismiss();
+    toast.textContent=text;
+    toast.inert=false;
+    toast.classList.add('show');
+    expire();
+  }
+  function limit(p){message(p.stock?'Maximaal '+p.stock+' porties '+p.name+' per box.':p.name+' is uitverkocht. Je box is ongewijzigd.')}
+  return {rail,reveal,picker,scene,sync,dismiss,receipt,offerReceipt,undo,limit,message};
 };

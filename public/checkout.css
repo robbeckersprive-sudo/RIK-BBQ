@@ -1,0 +1,172 @@
+/* De bestelstappen gebruiken dezelfde lade, typografie en kleuren als Mijn box. */
+.vo .rg-progress {
+  flex:none;display:flex;align-items:center;gap:6px;margin:0 var(--vo-gap);
+  font:700 13px/1 Barlow,sans-serif;letter-spacing:.09em;text-transform:uppercase;
+  color:#ff8964
+}
+.rg-progress i { flex:1;border-radius:4px;height:3px;background:var(--vo-line) }
+.rg-progress .lit { background:var(--vo-accent) }
+.rg-progress span { margin-left:6px }
+.vo .rg-state {
+  margin-bottom:16px;border-inline-start:3px solid var(--orange);padding-left:12px;
+  color:#ffb093;font-size:15px;overflow-wrap:anywhere
+}
+.vo .rg-state button { display:flex }
+/* Laat de tellers op hun plek tijdens een korte voorraadcontrole. */
+.vo .rg-state[data-pending] { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%) }
+.vo .vo-dish .rg-shortage,#vo-day-error { color:#ffa789;font-weight:680 }
+.vo .rg-shipping:not(:empty) {
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-size:14px;color:var(--vo-soft);margin-bottom:10px
+}
+.rg-shipping strong { font-size:18px;color:var(--cream);white-space:nowrap;letter-spacing:-.03em }
+.vo .vo-primary[data-working] { opacity:.9;cursor:progress }
+.vo-primary[data-working] svg { display:none }
+.vo-primary[data-working]::after {
+  content:"";width:20px;height:20px;background:url(assets/kooltje.svg) center/contain no-repeat;
+  filter:brightness(.18);animation:rg-turn .8s linear infinite
+}
+@media(prefers-reduced-motion:reduce) {
+  .vo-primary[data-working]::after { animation:none }
+  .vo .rg-day span { transition:none }
+}
+@keyframes rg-turn { to { transform:rotate(360deg) } }
+
+.vo[data-order-step] .vo-main { padding-block:clamp(12px,1.8svh,26px) 13px }
+.vo[data-order-step] #vo-title { margin-block:8px 18px }
+.vo[data-order-step] #vo-address { gap:11px }
+.rg-numbers,.rg-street { display:grid;align-items:start;gap:10px;grid-template-columns:1.15fr 1fr .85fr }
+.rg-numbers small { grid-column:1/-1;color:#ffa789;font-size:14px;line-height:1.25;overflow-wrap:anywhere }
+.rg-numbers small:empty { display:none }
+.rg-street { grid-template-columns:1.1fr 1fr }
+.vo[data-order-step] .vo-field { gap:5px }
+.vo[data-order-step] .vo-field span { font-size:14px }
+.vo[data-order-step] .vo-field input { border-radius:10px;height:46px;min-width:0 }
+.vo[data-order-step] input:focus-visible { outline-offset:1px }
+.vo .rg-delivery {
+  min-width:0;padding:0;border:none;margin:7px 0 0
+}
+.rg-delivery legend { font-size:18px;letter-spacing:-.03em;font-weight:770;padding:0 }
+.vo #rg-availability,.vo #vo-day-error:not(:empty) { font-size:14px;line-height:1.35;margin-top:8px }
+.vo #rg-availability { color:var(--vo-soft) }
+.vo #rg-availability:empty { display:none }
+.rg-days:not(:empty) { display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:7px;margin-top:9px }
+.vo .rg-day { position:relative;cursor:pointer;touch-action:manipulation;min-width:0 }
+.vo .rg-day input { position:absolute;inset:0;opacity:0;margin:0;height:100%;cursor:pointer }
+.rg-day span {
+  display:grid;justify-items:center;gap:4px;font-size:15px;font-weight:700;line-height:1.15;
+  border:1px solid #fff1db61;border-radius:10px;padding-block:10px;
+  transition:background .15s,color .15s
+}
+.rg-day b {
+  font:700 14px/1 Barlow,sans-serif;letter-spacing:.1em;
+  color:#ff8964;text-transform:uppercase
+}
+.rg-day input:focus-visible+span { outline:2px solid #ff936f;outline-offset:2px }
+.rg-day input:checked+span { background:var(--cream);border-color:var(--cream);color:var(--ink) }
+.rg-day input:checked+span b { color:#96341a }
+@media(hover:hover) {
+  .rg-day:hover span { border-color:#ff8964 }
+}
+
+/* Afgescheurde bon, met dezelfde perforatie als de box op de menukaart. */
+.vo .rg-ticket {
+  --pad:clamp(14px,4.7vw,23px);
+  position:relative;padding:6px var(--pad) var(--pad);margin-bottom:6px;
+  border-radius:13px;background:var(--cream);color:var(--ink);
+  font-size:15px;line-height:1.34;overflow-wrap:anywhere
+}
+.rg-ticket::after{
+  content:"";position:absolute;inset:auto 10px -5px;height:7px;
+  background:conic-gradient(from 315deg at 50% 100%,var(--cream) 90deg,transparent 90deg) 0 0/14px 7px
+}
+.rg-ticket-head,.rg-costs p { display:flex;align-items:center;justify-content:space-between;gap:8px }
+.vo .rg-ticket-head h3 { margin:0 }
+.vo .rg-ticket-head button { color:#913918;outline-offset:0 }
+.vo .rg-ticket-head button:focus-visible { outline-color:var(--ink) }
+.vo .rg-ticket li {
+  display:grid;grid-template-columns:39px minmax(0,1fr) max-content;gap:9px;align-items:center;
+  padding-block:4px;border-top:1px solid #653f2633;font-weight:720;letter-spacing:-.025em
+}
+.rg-ticket li img { width:39px;height:39px;object-fit:contain;filter:drop-shadow(0 3px 3px #44271126) }
+.rg-ticket li b { white-space:nowrap }
+.rg-ticket li small { display:block;color:#664731;font-weight:550;font-size:13px }
+.rg-costs {
+  position:relative;margin-top:6px;border-block:1px dashed #653f266b;padding-block:9px;
+  color:#553926;font-size:14px
+}
+.rg-costs::before,.rg-costs::after {
+  position:absolute;content:"";height:16px;width:16px;border-radius:50%;
+  background:var(--ink);top:-8px;left:calc(-1 * var(--pad) - 8px)
+}
+.rg-costs::after { left:auto;right:calc(-1 * var(--pad) - 8px) }
+.vo .rg-costs p+p { margin-top:4px }
+.vo .rg-costs .rg-total {
+  color:var(--ink);font-weight:815;font-size:22px;letter-spacing:-.04em;margin-top:9px
+}
+.vo .rg-date { font-weight:690;margin-top:8px }
+.vo .rg-hint { color:var(--vo-soft);font-size:14px;margin:0 0 12px;line-height:1.35 }
+.vo .rg-test-data { font-size:14px;line-height:1.35 }
+.vo .rg-test-data,.vo .rg-ideal-state { color:#ffb093;text-wrap:pretty }
+.vo .rg-ideal-state:not(:empty) { display:block;margin-top:5px }
+.vo :is([data-vo=request],[data-vo=pay]) strong { white-space:nowrap;letter-spacing:-.03em }
+.vo [data-vo=pay] { justify-content:center;gap:.32em;flex-wrap:wrap }
+.vo .rg-payment-intro { margin-bottom:20px;max-width:48ch;color:var(--vo-soft);text-wrap:pretty }
+.vo[data-order-step=payment] .rg-date { margin-block:0 12px;padding-right:25px }
+.vo .rg-help { display:flex;flex-wrap:wrap;column-gap:22px;margin-top:12px }
+.vo .rg-help button { color:#ffac91;min-height:44px }
+.vo[data-order-step=payment] .vo-main { overflow-wrap:anywhere }
+.vo[data-order-step=payment] #vo-title { text-wrap:balance }
+.vo .rg-restore { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px;font-size:14px }
+.vo .rg-restore button { color:#ff8964 }
+.vo .rg-received { padding-block:var(--pad) 4px }
+.rg-received>span {
+  display:block;color:#92381b;letter-spacing:.1em;text-transform:uppercase;font:700 15px/1 Barlow,sans-serif
+}
+.rg-reference { display:block;margin:6px 48px 19px 0;font-size:25px;line-height:1.12;letter-spacing:-.045em }
+.rg-stamp { position:absolute;width:37px;right:var(--pad);top:var(--pad) }
+.rg-received .rg-costs { border-bottom:none }
+.rg-received .rg-costs b { text-align:right }
+
+@media(max-width:370px) {
+  .rg-numbers,.rg-street { gap:7px }
+  .vo[data-order-step] .vo-field input { padding-inline:8px }
+  .vo .rg-ticket { font-size:14px }
+  .vo .rg-ticket li { grid-template-columns:33px minmax(0,1fr) max-content;gap:6px }
+  .rg-ticket li img { width:33px;height:33px }
+  .vo .rg-shipping:not(:empty) { font-size:13px }
+}
+@media(max-height:870px) {
+  .vo[data-order-step=review] #vo-title { margin-bottom:12px }
+  .vo[data-order-step=review] .vo-bottom { padding-top:11px }
+  .vo .rg-hint { margin-bottom:9px }
+  .rg-day span { padding-block:8px }
+}
+@media(max-height:560px) {
+  .vo[data-order-step] .vo-main { padding-top:6px }
+  .vo[data-order-step] #vo-title { margin-block:3px 10px }
+  .vo .rg-hint { font-size:13px;margin:0 0 5px }
+  .vo .rg-shipping:not(:empty) { margin-bottom:3px }
+}
+@media(max-height:420px) {
+  .vo .rg-progress { display:none }
+  .vo:is([data-order-step=review],[data-order-step=payment]) .vo-bottom,.vo[data-order-step=checkout] .vo-bottom:has(.rg-shipping:not(:empty)) {
+    display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:12px
+  }
+  .vo .rg-shipping:not(:empty) { display:block }
+  .vo .rg-restore { grid-column:1/-1;margin:0 }
+  .rg-shipping strong { display:block }
+  .vo[data-order-step] .vo-primary { font-size:15px;padding-inline:12px }
+}
+/* Op telefoons kan het schermtoetsenbord boven de onderrand van 100dvh vallen. */
+dialog.vo.rg-keyboard {
+  top:var(--rg-offset);bottom:auto;height:var(--rg-keyboard-height);
+  max-height:var(--rg-keyboard-height)
+}
+.vo.rg-keyboard .rg-progress,.vo.rg-keyboard .rg-shipping { display:none }
+.vo.rg-keyboard .vo-top,.vo.rg-keyboard .vo-bottom { padding-block:4px }
+.vo.rg-keyboard .vo-primary { min-height:44px;padding-block:8px }
+.vo.rg-keyboard .vo-bottom { display:block!important }
+@media(max-height:420px) and (max-width:499px) {
+  .vo:is([data-order-step=review],[data-order-step=payment]) .vo-bottom,.vo[data-order-step=checkout] .vo-bottom:has(.rg-shipping:not(:empty)) { display:block }
+}

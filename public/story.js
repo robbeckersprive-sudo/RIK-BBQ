@@ -403,6 +403,7 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand, 
     run();
   }
   return {
+    refresh(){if(loaded&&stop>=0&&!el.hidden)show(keyframes[stop])},
     start(){if(!loaded)init();else{el.hidden=false;measure()}},
     hide(){cancel();el.hidden=true;movie?.destroy();movie=undefined}
   };

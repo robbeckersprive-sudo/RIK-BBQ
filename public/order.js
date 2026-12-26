@@ -1,8 +1,11 @@
-// The inbox receives requests only when the visitor sends the composed email.
-// Only product IDs and quantities persist. Contact details stay inside the open dialog.
+// Zonder actieve Medusa-koppeling blijft de bestaande aanvraag per e-mail werken.
+// Alleen productcodes en aantallen worden in de browser bewaard.
 ;(() => {
   'use strict'
   const { products, money } = window.VP
+  const commerce = window.rookCommerce
+  const payMode = window.rookCheckoutMode === 'pay'
+  const requestMode = !!commerce || window.rookCheckoutMode === 'request' || payMode
   const recipient = 'robbeckers.prive@gmail.com'
   const basketKey = 'vuurpost:box:1' // Existing customers keep their basket.
   const product = id => products.find(p => p.id === id)
@@ -12,7 +15,7 @@
   drawer.className = 'vo'
   drawer.setAttribute('aria-labelledby', 'vo-title')
   document.body.append(drawer)
-  let panel
+  let panel, confirmed
   const paths = {
     plus:'M12 5v14M5 12h14', minus:'M5 12h14', close:'M5 5l14 14M19 5L5 19',
     back:'M20 12H4M11 5l-7 7 7 7', arrow:'M4 12h16M13 5l7 7-7 7',
@@ -35,27 +38,32 @@
       const parsed = JSON.parse(value)
       for (const p of products) {
         const n = parsed?.[p.id]
-        if (Number.isSafeInteger(n) && n > 0 && p.stock > 0) next[p.id] = Math.min(n, p.stock)
+        if (Number.isSafeInteger(n) && n > 0 && (commerce || p.stock > 0)) {
+          next[p.id] = commerce ? n : Math.min(n, p.stock)
+        }
       }
     } catch { /* Corrupt storage means an empty box. */ }
     return next
   }
 
-  let quantities = {}, details = {}, view = ''
+  let quantities = {}, details = {}, view = '', removed, shownOffers
   try { quantities = restore(localStorage.getItem(basketKey)) } catch { /* Private browsing. */ }
   const cart = () => ({ ...quantities })
   const count = () => Object.values(quantities).reduce((sum, qty) => sum + qty, 0)
   const lines = () => Object.entries(quantities).map(([id,qty]) => ({ ...product(id), qty }))
   const total = () => lines().reduce((sum, p) => sum + p.qty * p.price, 0)
-  function change(save = true) {
+  const offers = () => products.map(p=>p.price+':'+p.stock).join(',')
+  function change(save = true,sync = true) {
     if (save) {
       try { localStorage.setItem(basketKey, JSON.stringify(quantities)) } catch { /* Keep in memory. */ }
     }
     window.dispatchEvent(new Event('cartchange'))
+    if (sync) commerce?.sync()
   }
   function set(id, qty) {
     const p = product(id)
-    if (!p || !Number.isSafeInteger(qty) || qty < 0 || qty > p.stock) return false
+    // Een gast moet ook een oude box met te veel porties kunnen verkleinen.
+    if (!p || !Number.isSafeInteger(qty) || qty < 0 || (qty > p.stock && !(commerce && qty < quantities[id]))) return false
     if (qty === (quantities[id] || 0)) return false
     if (qty) quantities[id] = qty
     else delete quantities[id]
@@ -83,16 +91,29 @@
     return true
   }
 
+  function ticketLines(dishes) {
+    return `<ul>${dishes.map(p=>`<li>${p.bowl?`<img src="${escape(p.bowl)}" alt="">`:'<i></i>'}
+        <span>${p.qty} × ${escape(p.name||'Gerecht')}${p.weight?`<small>${p.qty*p.weight} g</small>`:''}</span>
+        <b>${money(p.qty*p.price)}</b></li>`).join('')}</ul>`
+  }
+  function mailProgress(view) {
+    const stages=['cart','checkout','review']
+    const index=stages.indexOf(view)
+    if(index<0||requestMode)return ''
+    return `<div class="rg-progress" aria-hidden="true">${stages.map((_,i)=>`<i class="${i<=index?'lit':''}"></i>`).join('')}</div>`
+  }
   function frame(title, tag, content, bottom, back = '') {
     return `<div class="vo-top">
       <div data-drawer-brand></div>
       ${back ? button(back, icon('back') + 'Terug', 'back') : ''}
       ${button('close',icon('close'),'icon','aria-label="Sluiten"')}
     </div>
+    ${checkout?.progress(view) || mailProgress(view)}
     <div class="vo-main">
       <p class="vo-tag">${tag}</p>
       <h2 tabindex="-1" id="vo-title">${title}<i class="ember-end" aria-hidden="true"></i></h2>
       <p id="vo-error" tabindex="-1" role="alert"></p>
+      ${checkout?.status(view) || ''}
       ${content}
     </div>
     <div class="vo-bottom">${bottom}</div>`
@@ -105,6 +126,7 @@
       <div>
         ${row(escape(p.name), money(p.qty * p.price), 'vo-bold')}
         <p>${p.weight} g per portie · ${money(p.price)}</p>
+        ${commerce && p.qty > p.stock ? `<p class="rg-shortage">${p.stock ? 'Nog '+p.stock+' beschikbaar' : 'Uitverkocht'}</p>` : ''}
         <div class="vo-tools">
           <div class="vo-counter">${adjust('minus','Minder')}<span>${p.qty}</span>${adjust('plus','Meer',p.qty>=p.stock)}</div>
           ${adjust('trash','Verwijder')}
@@ -118,9 +140,11 @@
     </div>`
 
   function basketScreen() {
+    if (commerce) shownOffers=offers()
+    const undo=removed ? `<div class="rg-restore" role="status"><span>${escape(product(removed.id).name)} verwijderd</span>${button('undo','Herstel')}</div>` : ''
     if (!count()) return frame('Mijn box','Low &amp; slow BBQ',`<div class="vo-empty">${icon('box')}
       <h3>Je box is nog leeg.</h3><p>Kies je favoriete vlees of begin met een bijgerecht.</p></div>`,
-      primary('menu','Bekijk het menu'))
+      undo+primary('menu','Bekijk het menu'))
     return frame('Mijn box','01 / 03 &nbsp; · &nbsp; Je gerechten',
       `<div class="parcel" aria-hidden="true">
          <div>${lines().slice(0,4).map(p=>`<img alt="" src="${p.bowl}">`).join('')}</div>
@@ -128,8 +152,11 @@
        </div>
        <ul class="vo-items">${lines().map(cartLine).join('')}</ul>
        ${button('menu', icon('plus') + 'Meer toevoegen','more')}
-       <p class="vo-note">Vraag je box aan per e-mail. We stemmen de bezorging en betaling met je af.</p>`,
-      summary()+primary('checkout','Naar je aanvraag'))
+       <p class="vo-note">${requestMode ? 'Wij garen je BBQ en bezorgen alles gekoeld. Jij warmt op wanneer je wilt.' :
+        'Vraag je box aan per e-mail. We stemmen de bezorging en betaling met je af.'}</p>`,
+      undo+summary()+(requestMode&&!checkout ?
+        '<p role="alert">Het bestelformulier is niet geladen. Vernieuw de pagina om het opnieuw te proberen.</p>' :
+        primary('checkout',requestMode ? 'Verder naar bezorging' : 'Naar je aanvraag')))
   }
 
   function deliveryScreen() {
@@ -137,14 +164,17 @@
       `<p class="vo-lead">Wij garen je BBQ langzaam in de smoker en bezorgen de gerechten gekoeld. Jij kiest wanneer je opwarmt.</p>
        <img class="vo-scene" src="assets/delivery.webp" alt="Gerechten in een BBQ-box">
        <h3>Wanneer bezorgen jullie bij mij?</h3>
-       <p>Geef bij je aanvraag je postcode en woonplaats door. Je kunt ook een voorkeursdag noemen.</p>
+       <p>${payMode?'Vul je postcode in bij Bezorging. Kies uit de beschikbare voorkeursdagen. Er is geen echte bezorging in deze testomgeving.':'Geef bij je aanvraag je postcode en woonplaats door. Je kunt ook een voorkeursdag noemen.'}</p>
        <h3>Wat kost de bezorging?</h3>
-       <p>Je ontvangt per e-mail de mogelijkheden, het bezorgmoment en het totaalbedrag inclusief bezorgkosten. Daarna stem je de bestelling en betaling met ons af.</p>
+       <p>${payMode?'Je ziet het testtarief direct na de postcodecontrole en in het totaal voordat je betaalt.':requestMode ? 'Vul bij Bezorging je postcode in. Je ziet direct de bezorgkosten en kunt een voorkeursdag kiezen. We bevestigen de dag en de betaling na je aanvraag.' :
+        'Je ontvangt per e-mail de mogelijkheden, het bezorgmoment en het totaalbedrag inclusief bezorgkosten. Daarna stem je de bestelling en betaling met ons af.'}</p>
        <p class="vo-note">Een vraag over je adres? Mail ons op <a href="mailto:${recipient}">${recipient}</a>.</p>`,
       count() ? primary('cart','Bekijk je box') : primary('menu','Stel je box samen'))
   }
   function heatingScreen() {
-    const instructions = (count() ? lines() : products).filter(p => p.heat)
+    const paid=payMode && commerce?.state().payment
+    const fromOrder=paid?.status==='paid'
+    const instructions = (fromOrder ? paid.items.map(p=>product(p.id)) : count() ? lines() : products).filter(p => p?.heat)
     return frame('Thuis opwarmen','Van de smoker naar tafel',
       `<p class="vo-lead">Je BBQ is al gegaard. De bereiding thuis verschilt per gerecht en verpakking.</p>
        <img class="vo-scene" src="assets/table.webp" alt="Brisket en bijgerechten op tafel">
@@ -152,7 +182,8 @@
        <p>Lees per gerecht de opwarminstructies op de verpakking. Vergelijk de bereidingstijden en begin met het gerecht dat het langst nodig heeft.</p>
        ${instructions.map(p => `<h3>${escape(p.name)}</h3><p>${escape(p.heat)}</p>`).join('')}
        <p class="vo-note">Ontbreekt een instructie? Vraag de keuken om advies via <a href="mailto:${recipient}">${recipient}</a>.</p>`,
-      count() ? primary('cart','Bekijk je box') : primary('menu','Bekijk het menu'))
+      fromOrder ? primary('payment','Terug naar je bestelling') : count() ? primary('cart','Bekijk je box') : primary('menu','Bekijk het menu'),
+      fromOrder?'payment':'')
   }
   function field(key,label,autocomplete,max,placeholder='',optional=false) {
     return `<label class="vo-field"><span>${label}</span>
@@ -188,13 +219,18 @@
     const body = draft()
     const href = 'mailto:'+recipient+'?subject='+encodeURIComponent('Aanvraag BBQ-box | rookgoed.')+'&body='+encodeURIComponent(body.toWellFormed?.() ?? body)
     return frame('Laatste check','03 / 03 &nbsp; · &nbsp; Per e-mail',
-      `<div class="vo-headline"><h3>Je gerechten</h3>${button('cart','Wijzig')}</div>
-       <ul class="vo-compact">${lines().map(p => `<li>${row(p.qty+' × '+escape(p.name)+' ('+p.weight+' g)',money(p.qty*p.price))}</li>`).join('')}</ul>
-       ${summary()}
-       <div class="vo-headline"><h3>Bezorging</h3>${button('checkout','Wijzig')}</div>
-       <p>${escape(details.guest)}<br>${escape(details.postcode)} ${escape(details.town)}
-       ${details.preference ? '<br>Voorkeur voor '+escape(details.preference) : ''}</p>
-       <p class="vo-note">Verstuur je aanvraag zelf per e-mail. We bevestigen de beschikbaarheid, het bezorgmoment en de prijs inclusief bezorging. Daarna spreken we af hoe je betaalt.</p>
+      `<div class="rg-ticket">
+         <div class="rg-ticket-head"><h3>Je gerechten</h3>${button('cart','Wijzig','link','aria-label="Wijzig gerechten"')}</div>
+         ${ticketLines(lines())}
+         <div class="rg-costs">
+           <p class="rg-total">Subtotaal <span>${money(total())}</span></p>
+           <p>Exclusief gekoelde bezorging</p>
+         </div>
+         <div class="rg-ticket-head"><h3>Bezorging</h3>${button('checkout','Wijzig','link','aria-label="Wijzig bezorging"')}</div>
+         <p>${escape(details.guest)}<br>${escape(details.postcode)} ${escape(details.town)}</p>
+         ${details.preference ? '<p class="rg-date">Voorkeur voor '+escape(details.preference)+'</p>' : ''}
+       </div>
+       <p class="vo-note">Verstuur de ingevulde aanvraag in je mailprogramma. We bevestigen de beschikbaarheid, het bezorgmoment en de prijs inclusief bezorging. Daarna spreken we af hoe je betaalt.</p>
        <div class="vo-copyblock"><p>Geen mailprogramma? Kopieer de aanvraag en mail die naar <strong>${recipient}</strong>.</p>
        ${button('copy',icon('copy')+'Kopieer aanvraag','more')}
        <p role="status" id="vo-status"></p>
@@ -204,28 +240,41 @@
 
   function open(next='cart',focusSelector='',same=false,source) {
     panel ??= createPanel(drawer)
-    const panels = {cart:basketScreen,delivery:deliveryScreen,heating:heatingScreen,checkout:checkoutScreen,review:reviewScreen}
+    const panels = {cart:basketScreen,delivery:deliveryScreen,heating:heatingScreen,
+      ...(requestMode ? checkout?.screens : {checkout:checkoutScreen,review:reviewScreen})}
     if (!Object.hasOwn(panels,next)) next='cart'
-    if (next==='review'&&(!details.guest||!details.postcode||!details.town)) next='checkout'
+    if (!checkout && next==='review'&&(!details.guest||!details.postcode||!details.town)) next='checkout'
     if (['review','checkout'].includes(next)&&!count()) next='cart'
+    if (checkout) next=checkout.route(next)
+    if (next!=='cart'||!same) removed=null
     const pos = same ? drawer.querySelector('.vo-main')?.scrollTop || 0 : 0
     view=next
     panel.sheet.innerHTML=panels[view]()
     drawer.classList.toggle('packing',next==='cart'&&!same)
     panel.show(source,same)
+    checkout?.mounted(view)
     drawer.querySelector('.vo-main').scrollTop=pos
     const focus=focusSelector && drawer.querySelector(focusSelector)
     ;(focus || drawer.querySelector('#vo-title')).focus({preventScroll:true})
     if (focus) focus.scrollIntoView({block:'nearest'})
-    signal(view)
+    const receipt=view==='payment'&&commerce?.state().payment
+    if(receipt?.status==='paid'&&confirmed!==receipt.id) {
+      confirmed=receipt.id
+      signal('ready')
+    }else signal(view==='received'?'ready':view)
   }
 
   function remember() {
     const form=drawer.querySelector('#vo-address')
-    if (form) details=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
+    if (form) {
+      const values=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))
+      if (checkout) checkout.remember(values)
+      else details=values
+    }
   }
   const validCode = value => /^[1-9][0-9]{3}[A-Z]{2}$/.test(value.toUpperCase().replace(/\s/g,''))
   drawer.addEventListener('input', ({target}) => {
+    if (checkout) return
     if (!target.matches('#vo-address input[aria-invalid=true]')) return
     if (target.name==='postcode' ? !validCode(target.value) : !target.value.trim()) return
     target.setAttribute('aria-invalid','false')
@@ -235,6 +284,7 @@
     event.preventDefault()
     if (event.target.id!=='vo-address') return
     remember()
+    if (checkout) return void checkout.review(event.target)
     const code=details.postcode.toUpperCase().replace(/\s/g,'')
     const invalid={
       guest: !details.guest && 'Vul je naam in.',
@@ -275,7 +325,9 @@
   drawer.addEventListener('close', () => {
     if (drawer.open) return
     view=''
+    removed=null
     details={}
+    checkout?.reset()
     panel.sheet.replaceChildren()
     signal('closed')
   })
@@ -284,17 +336,29 @@
     if (!target || target.disabled) return
     const {vo:cmd,id}=target.dataset
     if (cmd==='close') return panel.close()
+    if (cmd==='faq') return panel.close(()=>window.dispatchEvent(new Event('rookfaq')))
     if (cmd==='menu') {
       // Bereid de menukaart achter de dimlaag voor, net als de mobiele navigatie.
       window.dispatchEvent(new Event('vpmenu'))
       return panel.close(()=>document.querySelector('#shop-title').focus({preventScroll:true}))
     }
     if (cmd==='copy') return void copyDraft()
+    if (cmd==='undo' && removed) {
+      const {id,before,after}=removed
+      removed=null
+      const restored=replaceIf(after,before)
+      open('cart',restored ? `[data-vo=minus][data-id="${id}"]` : '',true)
+      if (!restored) drawer.querySelector('#vo-error').textContent='Je box of de voorraad is gewijzigd. Je kunt dit gerecht niet meer herstellen.'
+      return
+    }
+    if (checkout && checkout.handle(cmd)) return
     if (['plus','minus','trash'].includes(cmd)) {
       const next=cmd==='trash' ? 0 : quantities[id]+(cmd==='plus'?1:-1)
       const ids=Object.keys(quantities), index=ids.indexOf(id)
       const neighbor=ids[index+1] || ids[index-1]
+      const before=commerce&&!next ? cart() : null
       if (set(id,next)) {
+        removed=before ? {id,before,after:cart()} : null
         const focus=next ? `[data-id="${id}"][data-vo="${next>=product(id).stock?'minus':cmd}"]` :
           neighbor ? `[data-id="${neighbor}"][data-vo="${cmd}"]` : '.vo-primary'
         open('cart',focus,true)
@@ -304,18 +368,41 @@
     remember()
     open(cmd)
   })
-  window.addEventListener('storage', event => {
-    if (event.key!==basketKey && event.key!==null) return
-    quantities=restore(event.newValue)
-    change(false)
+  function updateOpenCart(message) {
     if (drawer.open && ['cart','checkout','review'].includes(view)) {
+      if (drawer.classList.contains('closing') || checkout?.submitting()) return
       remember()
       open('cart')
-      const error=drawer.querySelector('#vo-error')
-      error.textContent='Je box is in een ander venster gewijzigd. Controleer je gerechten.'
-      error.focus()
+      if (message) {
+        const error=drawer.querySelector('#vo-error')
+        error.textContent=message
+        error.focus()
+      }
     }
+  }
+  const matchesCart=next=>Object.keys(next).length===Object.keys(quantities).length &&
+    Object.keys(next).every(id=>next[id]===quantities[id])
+  window.addEventListener('storage', event => {
+    if (event.key!==basketKey && event.key!==null) return
+    const next=restore(event.newValue)
+    if (commerce && matchesCart(next)) return
+    quantities=next
+    change(false,!payMode)
+    if(payMode)commerce?.retry()
+    updateOpenCart('Je box is in een ander venster gewijzigd. Controleer je gerechten.')
+  })
+  const checkout=commerce && window.createCheckout?.({commerce,drawer,open,frame,icon,button,escape,money,lines,total,ticketLines})
+  if (checkout) window.addEventListener('rookcommerce',()=>{
+    if (view!=='cart'||!drawer.open||drawer.classList.contains('closing')||offers()===shownOffers) return
+    const active=document.activeElement?.dataset
+    const focus=active?.id ? `[data-vo="${active.vo}"][data-id="${active.id}"]:not(:disabled)` : ''
+    open('cart',focus,true)
   })
   window.order = { add, set, replaceIf, cart, count, total, open:(next,source)=>open(next,'',false,source), reset:()=>panel?.reset(), postcode: () => '' }
+  commerce?.connect({cart,replace(next){
+    if (matchesCart(next)) return
+    quantities={...next}
+    change(true,false)
+    updateOpenCart()
+  }})
 })()
-

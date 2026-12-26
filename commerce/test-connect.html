@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="nl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iDEAL koppelen · rookgoed.</title>
+<link rel="icon" href="/brand.svg">
+<style nonce="NONCE_VALUE">
+@font-face{font-family:DM;src:url('/dm-sans.woff2') format('woff2');font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--hot:#ff704b;--warm:#fff1d9;--fade:#c7bbac;--rule:#433932}
+body{margin:0;background:#151310;color:var(--warm);font:500 16px/1.5 DM,Arial,sans-serif}
+main{width:min(980px,90%);min-height:100svh;margin:auto;display:grid;align-content:center;padding:34px 0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:26px}header b{letter-spacing:-.075em;font-size:33px;line-height:1}header b:after{content:'';display:inline-block;width:.18em;height:.18em;border-radius:50%;background:linear-gradient(-34deg,var(--hot) 40%,transparent 40% 55%,var(--hot) 55%);margin-left:.055em}
+.small{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:840;color:var(--hot)}
+article{display:grid;grid-template-columns:42% 1fr;border-radius:24px;overflow:hidden;background:#211e19}
+aside{display:flex;flex-direction:column;justify-content:end;isolation:isolate;position:relative;background:linear-gradient(180deg,#100d0b00 26%,#100d0be8 67%,#100d0b 100%),url('/brisket.webp') center 15%/cover}
+section,aside{padding:clamp(24px,4vw,47px)}
+h1{font-size:clamp(36px,4vw,54px);line-height:1.04;letter-spacing:-.065em;margin:10px 0 15px}
+h1 span{color:var(--hot)}
+p{margin:0 0 25px;color:var(--fade);font-size:15px}
+label{display:block;font-weight:740;font-size:14px}
+input,button,.shop{display:block;width:100%;border-radius:11px;padding:15px 16px;font:inherit}
+input{margin:8px 0 14px;background:#151310;border:1px solid #736555;color:var(--warm)}
+button,.shop{cursor:pointer;background:var(--hot);color:#171410;border:0;text-decoration:none;font-weight:800;text-align:center}
+button:hover,.shop:hover{filter:brightness(1.13)}
+button:disabled{opacity:.64;cursor:progress}
+:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+#forget{background:none;color:var(--warm);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.row{border-top:1px solid #fff3da40;padding:15px 0;font-size:14px}
+.row:last-child{padding-bottom:0}
+.row strong{text-align:right;font-size:13px;color:var(--fade)}
+.row strong[data-ok=true]{color:#bbe099}
+aside .small{margin-bottom:16px}
+.note,#last{font-size:13px;margin:17px 0 0}
+#feedback{font-size:14px;margin:14px 0 0;color:#ffb19a}
+footer{font-size:13px;color:var(--fade);margin-top:20px}
+a{color:var(--warm);text-underline-offset:4px}
+@media(max-width:720px){main{width:min(92%,500px);padding:22px 0}article{display:flex;flex-direction:column-reverse}aside{background-position:center 60%;background-image:linear-gradient(#100d0bc7,#100d0bfa),url('/brisket.webp')}header{margin-bottom:20px}header b{font-size:27px}footer{flex-wrap:wrap;gap:6px}.row{padding:10px 0}p{margin-bottom:18px}aside .small{margin-bottom:11px}}
+</style></head>
+<body><main>
+<header><b>rookgoed</b><span class="small">Medusa &nbsp; / &nbsp; Testomgeving</span></header>
+<article><aside>
+<div class="small">Verbindingen</div>
+<div class="row">Mollie &amp; iDEAL<strong id="method">Nog geen sleutel</strong></div>
+<div class="row">Webhook &amp; retour<strong id="webhook">Controleren…</strong></div>
+<p id="last" hidden></p>
+</aside><section>
+<div class="small">Mollie &nbsp; / &nbsp; iDEAL</div>
+<h1 id="heading">Koppel iDEAL<span>.</span></h1>
+<p id="lead">Gebruik de testsleutel van je Mollie-profiel. We controleren of iDEAL beschikbaar is. Er wordt geen betaling gestart.</p>
+<form id="connect" autocomplete="off">
+<label for="key">Test API key</label>
+<input id="key" type="password" placeholder="test_…" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="133" required pattern="test_[a-zA-Z0-9]{20,128}" title="Alleen een Mollie-testsleutel die begint met test_">
+<button id="submit" type="submit">Controleer en verbind &nbsp; →</button></form>
+<p id="feedback" role="status" hidden></p>
+<a class="shop" href="http://127.0.0.1:4495/" target="_blank" rel="noopener noreferrer" hidden>Open de testwinkel &nbsp; →</a>
+<button id="forget" hidden>Verbinding verbreken en sleutel wissen</button>
+<p class="note">De sleutel blijft in het geheugen van de lokale testserver tot je de verbinding verbreekt of de server stopt. Sla hem niet op in je browser.</p>
+</section></article>
+<footer><span>Lokale proef · Geen afschrijving of bezorging</span><a href="https://help.mollie.com/hc/en-gb/articles/360023732273-What-is-an-API-key" target="_blank" rel="noopener noreferrer">Waar vind ik mijn testsleutel? ↗</a></footer>
+</main>
+<script nonce="NONCE_VALUE">
+const el=id=>document.getElementById(id)
+const errors={denied:'Mollie accepteert deze testsleutel niet. Controleer het profiel en probeer het opnieuw.',invalid:'Gebruik uitsluitend een sleutel die begint met test_.',unavailable:'iDEAL is niet beschikbaar voor dit profiel. Controleer de betaalmethoden en rechten bij Mollie.',offline:'Mollie reageerde niet op de controle. Probeer het opnieuw.'}
+function feedback(message){ el('feedback').hidden=!message; el('feedback').textContent=message||'' }
+function show(state){
+  el('method').textContent=state.connected?'Verbonden':'Nog geen sleutel'
+  el('method').dataset.ok=state.connected
+  el('webhook').textContent=state.tunnel?'Bereikbaar':'Nog niet bereikbaar'
+  el('webhook').dataset.ok=state.tunnel
+  el('connect').hidden=state.connected
+  el('forget').hidden=!state.connected
+  document.querySelector('.shop').hidden=!state.ready
+  el('last').hidden=!state.last
+  if(state.last)el('last').textContent='Laatste ontvangen webhook · '+new Date(state.last).toLocaleString('nl-NL')
+  el('heading').firstChild.data=state.ready?'Klaar voor iDEAL':state.connected?'Sleutel gekoppeld':'Koppel iDEAL'
+  el('lead').textContent=state.ready?'Stel een box samen met fictieve gegevens. Kies bij Mollie een testuitkomst. Je keert hierna terug naar de winkel.':state.connected?'De HTTPS-verbinding wordt opnieuw gecontroleerd. Laat de testserver aan.':'Gebruik de testsleutel van je Mollie-profiel. We controleren of iDEAL beschikbaar is. Er wordt geen betaling gestart.'
+  feedback(errors[state.failure])
+}
+let version=0, busy=false
+async function sync(action,body){
+  if(busy)return
+  const n=++version
+  busy=action!=='state'
+  if(busy){
+    el('submit').disabled=el('forget').disabled=true
+    feedback('Even controleren…')
+  }
+  try{
+    const response=await fetch('/'+action,{method:busy?'POST':'GET',body,headers:{'X-Rook-Panel':'PANEL_TOKEN','Content-Type':'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(16000)})
+    if(!response.ok)throw Error()
+    const result=await response.json()
+    if(n===version)show(result)
+  }catch{
+    if(n===version){
+      document.querySelector('.shop').hidden=true
+      el('webhook').textContent=el('method').textContent='Onbekend'
+      el('webhook').dataset.ok=el('method').dataset.ok=false
+      feedback('Geen verbinding met de lokale testserver. Ververs deze pagina zodra de server draait.')
+    }
+  }finally{if(n===version){busy=false;el('submit').disabled=el('forget').disabled=false}}
+}
+el('connect').onsubmit=e=>{
+  e.preventDefault()
+  const key=el('key').value
+  el('key').value=''
+  sync('connect',JSON.stringify({key}))
+}
+el('forget').onclick=()=>sync('forget','{}')
+window.addEventListener('pagehide',()=>{el('key').value=''})
+sync('state')
+setInterval(()=>{if(!document.hidden)sync('state')},12000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync('state')})
+</script></body></html>
