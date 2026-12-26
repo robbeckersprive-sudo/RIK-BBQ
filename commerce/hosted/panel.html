@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#14120f">
+  <title>Mollie-testpaneel · rookgoed.</title>
+  <link rel="icon" href="/assets/kooltje.svg">
+  <link rel="stylesheet" href="/panel.css">
+  <script defer src="/panel.js"></script>
+</head>
+<body>
+  <header class="masthead wrap">
+    <img class="wordmark" src="/assets/rookgoed-room.svg" alt="rookgoed.">
+    <span class="label mode">Lokaal testpaneel</span>
+  </header>
+  <main class="wrap">
+    <div class="columns">
+      <section aria-labelledby="title" id="controls">
+        <p class="label marker">Mollie &nbsp; / &nbsp; Testmodus</p>
+        <h1 id="title" tabindex="-1">Test je betaling</h1>
+        <p class="lead">Doorloop de proef met fictieve gegevens. Er wordt niets afgeschreven, gemaild of bezorgd.</p>
+        <noscript>Schakel JavaScript in om dit lokale paneel te gebruiken.</noscript>
+        <ol class="steps" aria-label="Stappen">
+          <li id="step-1"><span>01</span> Verbinding</li>
+          <li id="step-2"><span>02</span> Testsleutel</li>
+          <li id="step-3"><span>03</span> Betaling</li>
+        </ol>
+        <h2 tabindex="-1" id="heading" aria-live="polite">Status ophalen…</h2>
+        <div class="stage" id="connection" hidden>
+          <p>Start een tijdelijke verbinding via Cloudflare. Alleen de webhook en de terugkeer van Mollie worden publiek bereikbaar. Je paneel en proefwinkel blijven lokaal.</p>
+          <button type="button" class="primary" id="tunnel" disabled>Start webhookverbinding</button>
+        </div>
+        <div class="stage" id="access" hidden>
+          <p>Gebruik de testsleutel van je Mollie-profiel. Het paneel houdt die na controle tot één uur in het servergeheugen. Sluit je alleen het tabblad, dan blijft de sleutel actief. Kies na afloop Verbreken &amp; wissen.</p>
+          <label for="key">Mollie-testsleutel</label>
+          <input type="password" id="key" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+            maxlength="133" aria-describedby="hint" data-lpignore="true" data-1p-ignore="true" disabled>
+          <p class="note" id="hint">Alleen een sleutel die begint met <code>test_</code>. Laat je browser de sleutel niet bewaren.</p>
+          <button type="button" class="primary" id="connect" disabled>Controleer en verbind</button>
+        </div>
+        <div class="stage" id="checkout" hidden>
+          <p>Kies je betaalmethode bij Mollie en doorloop de test. Start voor elke methode een nieuwe proef. Volg de terugmelding hier in het paneel.</p>
+          <a class="primary" id="store" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Open proefwinkel<span class="sr"> in een nieuw tabblad</span></a>
+          <p class="note" id="expiry"></p>
+        </div>
+        <p class="notice" role="status" id="notice" hidden></p>
+        <p class="notice" role="alert" id="alert" hidden></p>
+        <div class="controls">
+          <button type="button" class="link" id="retry" hidden>Ververs paneel</button>
+          <button type="button" class="link" id="disconnect" hidden>Verbreken &amp; wissen</button>
+        </div>
+      </section>
+      <aside aria-labelledby="methods-heading">
+        <section class="ticket">
+          <div class="ticket-head">
+            <h2 id="methods-heading">Testmethoden</h2>
+            <img src="/assets/kooltje.svg" alt="" width="31" height="31">
+          </div>
+          <div class="box">
+            <img src="/assets/brisket.webp" alt="">
+            <div><strong>Proefbox</strong><small>Inclusief fictieve bezorging</small></div>
+            <strong id="total">€ 30,85</strong>
+          </div>
+          <ul id="methods" aria-live="polite">
+            <li><strong>iDEAL</strong><span>Nog te controleren</span></li>
+            <li><strong>PayPal</strong><span>Nog te controleren</span></li>
+            <li><strong>Creditcard</strong><span>Nog te controleren</span></li>
+          </ul>
+          <p id="method-note">Na het verbinden toont dit overzicht welke methoden Mollie voor dit testbedrag meldt. De keuze op de betaalpagina kan afwijken.</p>
+        </section>
+        <div class="check">
+          <div><h3>Webhook en terugkeer</h3><span id="probe-status">Nog niet gecontroleerd</span></div>
+          <button type="button" id="probe" class="secondary" hidden>Controleer</button>
+        </div>
+        <p class="note">Deze controle test de bereikbaarheid. De webhook van een betaling zie je apart bij die proef.</p>
+      </aside>
+    </div>
+    <section class="history" aria-labelledby="history-heading">
+      <div class="history-head">
+        <h2 id="history-heading">Laatste proefbetalingen</h2>
+        <span class="label" id="updated"></span>
+      </div>
+      <p class="note" id="empty">Nog geen resultaten. Een geslaagde verbinding maakt geen betaling aan.</p>
+      <ul id="orders" aria-label="Laatste proefbetalingen"></ul>
+    </section>
+    <footer>Deze proef staat los van de live winkel. Daar bevestigt de keuken beschikbaarheid, bezorging en betaling per e-mail.</footer>
+  </main>
+</body>
+</html>

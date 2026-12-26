@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#14120f">
+  <title>Proefbox · rookgoed.</title>
+  <link rel="icon" href="/assets/kooltje.svg">
+  <link rel="stylesheet" href="/shop.css">
+  <script defer src="/shop.js"></script>
+</head>
+<body>
+  <a class="skip" href="#receipt">Naar je testbon</a>
+  <header class="masthead wrap">
+    <img class="wordmark" src="/assets/rookgoed-room.svg" alt="rookgoed.">
+    <span class="label mode" id="mode">Testomgeving</span>
+  </header>
+  <main class="wrap">
+    <div class="columns">
+      <section aria-labelledby="page-title">
+        <p class="label marker" id="stage">Testcheckout</p>
+        <h1 tabindex="-1" id="page-title">Je proefbox</h1>
+        <p id="lead" class="lead" aria-live="polite">De proefwinkel wordt geladen…</p>
+        <noscript>Schakel JavaScript in om de proef te starten.</noscript>
+        <div id="startup" hidden>
+          <a id="open-kitchen" class="primary" href="/keuken" target="_blank" rel="noopener noreferrer" hidden>Open de keuken<span class="sr"> in een nieuw tabblad</span></a>
+          <button class="secondary" type="button" id="reload">Opnieuw laden</button>
+          <a class="link" id="reset-shop" href="/">Terug naar de proefwinkel</a>
+        </div>
+        <div id="shop" hidden>
+          <div class="cards" id="featured"></div>
+          <details id="extras">
+            <summary><span>Andere gerechten toevoegen</span></summary>
+            <div class="cards" id="other"></div>
+          </details>
+          <p class="note">In deze proef kies je maximaal vijf porties per gerecht. De voorraad wordt niet gecontroleerd.</p>
+        </div>
+        <section id="result" aria-label="Status van de testbetaling" hidden>
+          <dl id="status-table">
+            <div><dt>Testorder</dt><dd id="reference"></dd></div>
+            <div id="payment-row" hidden><dt>Mollie-testbetaling</dt><dd id="payment-id"></dd></div>
+            <div><dt>Betaalmethode</dt><dd id="used-method"></dd></div>
+            <div><dt>Bron van de status</dt><dd id="verification"></dd></div>
+            <div><dt>Webhook</dt><dd id="webhook"></dd></div>
+          </dl>
+          <p class="note" id="source"></p>
+        </section>
+      </section>
+      <section id="receipt" tabindex="-1" aria-labelledby="ticket-title" hidden>
+        <div class="ticket">
+          <div class="ticket-head">
+            <h2 id="ticket-title">Testbon</h2>
+            <img src="/assets/kooltje.svg" alt="" width="31" height="31">
+          </div>
+          <p class="guest">Robin Proef · fictieve gast</p>
+          <div id="quote">
+            <ul id="dishes"></ul>
+            <div class="cost"><span>Gerechten</span><strong id="subtotal"></strong></div>
+            <div class="cost"><span>Bezorging <small>(fictief)</small></span><strong id="shipping"></strong></div>
+            <div class="cost total"><span>Testbedrag</span><strong id="amount"></strong></div>
+          </div>
+          <p id="amount-status" class="sr" role="status"></p>
+          <p id="empty" hidden>Kies ten minste één gerecht om verder te gaan.</p>
+        </div>
+        <div class="actions">
+          <p role="alert" id="alert" hidden></p>
+          <button id="recover" type="button" class="secondary" hidden>Opnieuw controleren</button>
+          <button id="start" type="button" class="primary" hidden></button>
+          <button id="continue" type="button" class="primary" hidden>Verder met deze betaling</button>
+          <a id="simulate" class="primary" hidden>Simulatie afronden</a>
+          <button id="new" type="button" class="primary" hidden></button>
+          <button id="status-check" type="button" class="secondary" hidden>Status controleren</button>
+          <p class="note" id="guide"></p>
+          <div id="methods-wrap" hidden>
+            <button type="button" class="link" id="methods" aria-controls="method-report" aria-expanded="false">Testmethoden controleren</button>
+            <div id="method-report" hidden aria-live="polite">
+              <p id="method-title" class="label"></p>
+              <ul id="method-list"></ul>
+              <p id="method-note" class="note"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <aside class="difference" aria-label="Verschil met de winkel">
+      <span class="label">Alleen voor deze proef</span>
+      <p>Hier testen we vooraf betalen met fictieve bezorgkosten. In de winkel vraag je eerst je box aan. De keuken bevestigt beschikbaarheid, bezorging en betaling later per e-mail. Het moment van betalen voor de winkel staat nog open.</p>
+    </aside>
+  </main>
+</body>
+</html>

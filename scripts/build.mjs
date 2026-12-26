@@ -1,4 +1,5 @@
-import { cp, lstat, readFile, writeFile } from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+import { cp, lstat, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 const source = fileURLToPath(new URL('../public/', import.meta.url))
@@ -23,8 +24,18 @@ if (['request','pay'].includes(process.env.ROOK_CHECKOUT) && process.env.VERCEL_
     if (process.env.VERCEL_ENV === 'production') {
       const { configured } = await import('../lib/config.mjs')
       if (!configured()) throw new Error('Controleer de keuken- en sessieconfiguratie.')
-      const { execFileSync } = await import('node:child_process')
-      execFileSync(process.execPath, ['scripts/migrate-orders.cjs'], {stdio:'inherit'})
+      // De al uitgerolde Medusa-versie (68d7949) heeft dit schema al. Geen DDL
+      // bij publicatie van de proef. Wijzigt een migratie-invoer, behoud dan de
+      // bestaande automatische migratiestap. Nieuwe databases altijd initialiseren.
+      const schema=createHash('sha256')
+      for (const file of ['scripts/migrate-orders.cjs','lib/medusa-orders.cjs','lib/rook-database.cjs','package-lock.json','package.json']) {
+        schema.update((await readFile(new URL('../'+file,import.meta.url),'utf8')).replaceAll('\r\n','\n'))
+      }
+      const unchanged=schema.digest('hex')==='fb34bc9be037beba3504594c61fbf0b65b2597ecc47fc9e72fb533acb77ad2c6'
+      if (!unchanged || (process.env.VERCEL_PROJECT_ID && process.env.VERCEL_PROJECT_ID!=='prj_5os0issVF5uuEGOricPTUooYc9nU')) {
+        const { execFileSync } = await import('node:child_process')
+        execFileSync(process.execPath, ['scripts/migrate-orders.cjs'], {stdio:'inherit'})
+      }
     }
     await writeFile(new URL('../dist/checkout-mode.js', import.meta.url), "window.rookCheckoutMode = 'manual'\n")
   }
@@ -34,6 +45,18 @@ if (['request','pay'].includes(process.env.ROOK_CHECKOUT) && process.env.VERCEL_
   await writeFile(page, html.replace(/^[ \t]*<script defer src="(?:checkout|commerce)\.js"><\/script>\r?\n/gm, ''))
   for (const script of ['commerce.js','checkout.js']) {
     await writeFile(new URL('../dist/'+script, import.meta.url), '// Aanvragen per e-mail.\n')
+  }
+}
+// Alleen de drie winkelbestanden publiceren. Het sleutelpaneel, de simulator,
+// lokale sessies en de testdatabase vallen altijd buiten de documentroot.
+if (process.env.ROOK_CHECKOUT==='manual' && process.env.VERCEL_ENV==='production') {
+  const dir=new URL('../dist/proef/',import.meta.url)
+  await mkdir(dir,{recursive:true})
+  for (const file of ['shop.html','shop.js','shop.css']) {
+    const sourceFile=new URL('../commerce/hosted/'+file,import.meta.url)
+    const data=await readFile(sourceFile,'utf8')
+    if(file==='shop.html') await writeFile(new URL('index.html',dir),data.replaceAll('"/shop.', '"/proef/shop.'))
+    else await writeFile(new URL(file,dir),data)
   }
 }
 console.log('rookgoed. gebouwd in dist/ vanuit public/.')

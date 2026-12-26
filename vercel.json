@@ -4,6 +4,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
+    "api/proef.mjs": {
+      "maxDuration": 45,
+      "regions": ["fra1"],
+      "includeFiles": "public/catalog.js"
+    },
     "api/orders.mjs": {
       "maxDuration": 60,
       "regions": ["fra1"],
@@ -23,6 +28,7 @@
     }
   },
   "rewrites": [
+    {"source": "/proef", "destination": "/proef/index.html"},
     {
       "source": "/keuken",
       "destination": "/keuken/index.html"
@@ -45,6 +51,13 @@
     }
   ],
   "headers": [
+    {
+      "source": "/proef(.*)",
+      "headers": [
+        {"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"},
+        {"key":"Cache-Control","value":"private, no-store"}
+      ]
+    },
     {
       "source": "/keuken(.*)",
       "headers": [
