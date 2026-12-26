@@ -100,3 +100,7 @@ In productie gebruikt `ROOK_CHECKOUT=manual` de eigen Supabase-verbinding `ROOK_
 ## Identiteit
 
 De SVG-component in public/rookgoed.js en de koppeling in public/identity.js gebruiken dezelfde tijdlijn als de scrollfilm. Bij een nieuwe montage blijven de productcodes en tijdstippen in story.js en films.js leidend. De onderdelen van de huisstijl staan in public/assets.
+
+Het primaire headerlogo krijgt via `public/ember.js` een incidenteel merkmoment van 4,2 seconden: gloed, een korte vlam en fijne rook. De eerste start wacht op drie seconden stabiele zichtbaarheid. Daarna volgt 35–55 seconden rust, maximaal drie starts per tabsessie. Teller en eerstvolgende start blijven bewaard bij navigeren en herladen. Hover start geen extra beweging. Menu’s, dialogen, formulierfocus en een verborgen tab blokkeren nieuwe starts.
+
+De werkelijk gerenderde kooldiameter bepaalt de variant: vanaf 20 px de volledige sequentie bij voldoende vrije ruimte, van 12 tot 20 px uitsluitend gloed, onder 12 px statisch. Het bestaande volledige woordmerk is op veel schermen kleiner dan die grenzen; de compacte scrollvariant kan groter zijn. Bij `prefers-reduced-motion: reduce` blijven de effectlagen stil en worden geen effecttimers gepland. `node --test test/ember.test.mjs` controleert de timing, sessiegrens, onderbrekingen, herladen, formaten en opruiming.
