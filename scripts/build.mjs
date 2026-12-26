@@ -2,6 +2,14 @@ import {createHash} from 'node:crypto'
 import { cp, lstat, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
+// Uitsluitend eenmalige, afgeschermde initialisatie. Lever nooit een runtime
+// met de tijdelijke beheerverbinding op.
+if (Object.keys(process.env).some(k=>k.startsWith('RGSETUP_'))) {
+  const {initialize}=await import('../commerce/hosted/vercel/setup.mjs')
+  await initialize(process.env)
+  throw new Error('Publicatie geblokkeerd zolang de tijdelijke testdatabase-beheerverbinding bestaat.')
+}
+
 const source = fileURLToPath(new URL('../public/', import.meta.url))
 const output = fileURLToPath(new URL('../dist/', import.meta.url))
 await cp(source, output, {

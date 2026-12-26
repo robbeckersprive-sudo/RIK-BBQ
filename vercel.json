@@ -7,7 +7,7 @@
     "api/proef.mjs": {
       "maxDuration": 45,
       "regions": ["fra1"],
-      "includeFiles": "public/catalog.js"
+      "includeFiles": "{public/catalog.js,lib/supabase-root.crt}"
     },
     "api/orders.mjs": {
       "maxDuration": 60,

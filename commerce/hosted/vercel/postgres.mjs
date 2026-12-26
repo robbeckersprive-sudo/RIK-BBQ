@@ -1,12 +1,24 @@
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 
 const require = createRequire(import.meta.url)
 const name = 'rookgoed_mollie_test'
 const orders = 'rookgoed_mollie_test.orders'
 const unavailable = () => new Error('Controleer de afzonderlijke testdatabase.')
 
+// Vast project, eigen inlogrol en uitsluitend de TLS-sessiepool van het proefproject.
+export const testRef = 'pqsuwwhgbdxvvyvkfryn'
+export function testParameters(host, password) {
+  if(typeof host!=='string' || !/^aws-[0-9]+-eu-central-1\.pooler\.supabase\.com$/.test(host)
+    ||typeof password!=='string'||!/^[a-f0-9]{72}$/.test(password)) throw unavailable()
+  return {host,password,port:5432,database:'postgres',user:name+'.'+testRef,
+    ssl:{rejectUnauthorized:true,servername:host,ca:readFileSync(new URL('../../../lib/supabase-root.crt',import.meta.url),'utf8')},
+    connectionTimeoutMillis:10000,idleTimeoutMillis:7000,max:2,allowExitOnIdle:true}
+}
+
 // Bouw de pg-config zelf. URL-opties mogen TLS of de doelhost nooit overschrijven.
 function parameters(value) {
+  if (value && typeof value==='object')return testParameters(value.host, value.password)
   try {
     if (typeof value !== 'string' || value.length > 2048) throw unavailable()
     const match = /^postgres(?:ql)?:\/\/rookgoed_mollie_test:((?:[A-Za-z0-9._~-]|%[0-9a-fA-F]{2})+)@([a-z0-9.-]+)(?::5432)?\/rookgoed_mollie_test$/.exec(value)
@@ -38,6 +50,10 @@ const marker = `
     AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname=current_user AND rolcanlogin
       AND NOT (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls)
       AND oid NOT IN (SELECT member FROM pg_auth_members))`
+
+const supabaseMarker=marker.replace("current_database()='rookgoed_mollie_test'", "current_database()='postgres'")
+  .replace("rookgoed-mollie-preview-v1", "rookgoed-mollie-"+testRef+"-v1")
+  + " AND NOT has_schema_privilege('public','CREATE') AND NOT has_table_privilege('rookgoed_mollie_test.orders','DELETE')"
 
 function operations(query) {
   async function one(sql, ...params) {
@@ -95,8 +111,8 @@ export function openDatabase(value, Pool) {
         await query("SET LOCAL lock_timeout = '3s'")
         await query("SET LOCAL statement_timeout = '5s'")
         await query("SET LOCAL idle_in_transaction_session_timeout = '8s'")
-        if ((await query(marker)).rows[0]?.verified !== 1) throw unavailable()
-        // De transacties zijn kort. Alle Preview-instanties gebruiken hetzelfde slot.
+        if ((await query(params.database==='postgres'?supabaseMarker:marker)).rows[0]?.verified !== 1) throw unavailable()
+        // De transacties zijn kort. Alle functie-instanties gebruiken hetzelfde slot.
         // Lees de rij ná het slot en doe alle Mollie-verzoeken buiten de transactie.
         await query('SELECT pg_advisory_xact_lock(1380402225)')
         const result = await work(operations(query))
