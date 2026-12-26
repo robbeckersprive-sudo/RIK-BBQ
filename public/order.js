@@ -1,9 +1,9 @@
-// Zonder actieve Medusa-koppeling blijft de bestaande aanvraag per e-mail werken.
-// Alleen productcodes en aantallen worden in de browser bewaard.
+// De box is gedeeld door de winkel, de online aanvraag en de e-mailroute.
 ;(() => {
   'use strict'
   const { products, money } = window.VP
   const commerce = window.rookCommerce
+  const manualMode = window.rookCheckoutMode === 'manual'
   const payMode = window.rookCheckoutMode === 'pay'
   const requestMode = !!commerce || window.rookCheckoutMode === 'request' || payMode
   const recipient = 'robbeckers.prive@gmail.com'
@@ -152,9 +152,12 @@
        </div>
        <ul class="vo-items">${lines().map(cartLine).join('')}</ul>
        ${button('menu', icon('plus') + 'Meer toevoegen','more')}
-       <p class="vo-note">${requestMode ? 'Wij garen je BBQ en bezorgen alles gekoeld. Jij warmt op wanneer je wilt.' :
+       <p class="vo-note">${manualMode ? 'Vraag je box hier aan. We stemmen de bezorging en betaling per e-mail met je af.' :
+        requestMode ? 'Wij garen je BBQ en bezorgen alles gekoeld. Jij warmt op wanneer je wilt.' :
         'Vraag je box aan per e-mail. We stemmen de bezorging en betaling met je af.'}</p>`,
-      undo+summary()+(requestMode&&!checkout ?
+      undo+summary()+(manualMode&&!manual ?
+        `<p role="alert" class="vo-note">Het aanvraagformulier is niet beschikbaar. <a href="mailto:${recipient}">Mail de keuken</a>.</p>` :
+        requestMode&&!checkout ?
         '<p role="alert">Het bestelformulier is niet geladen. Vernieuw de pagina om het opnieuw te proberen.</p>' :
         primary('checkout',requestMode ? 'Verder naar bezorging' : 'Naar je aanvraag')))
   }
@@ -187,9 +190,10 @@
   }
   function field(key,label,autocomplete,max,placeholder='',optional=false) {
     return `<label class="vo-field"><span>${label}</span>
-      <input type="text" name="${key}" value="${escape(details[key])}" placeholder="${placeholder}"
+      <input type="${key==='email'?'email':'text'}" name="${key}" value="${escape(details[key])}" placeholder="${placeholder}"
+       ${key==='email'?'autocapitalize="off" spellcheck="false"':''}
        autocomplete="${autocomplete}" maxlength="${max}" ${optional?'':'required'}>
-       <small id="vo-${key}-error"></small>
+       <small id="vo-${key}-error" aria-live="polite"></small>
     </label>`
   }
   function checkoutScreen() {
@@ -197,11 +201,14 @@
       `<p class="vo-lead">Met je postcode en woonplaats kijken we of en wanneer we bij je kunnen bezorgen.</p>
        <form id="vo-address" novalidate>
          ${field('guest','Naam','name',70)}
+         ${manualMode?field('email','E-mailadres','email',254):''}
+         ${manualMode?'<div class="rg-place">':''}
          ${field('postcode','Postcode','postal-code',8,'1234 AB')}
-         ${field('town','Woonplaats','address-level2',60)}
-         ${field('preference','Voorkeursdag (optioneel)','off',60,'Bijvoorbeeld komende zaterdag',true)}
+         ${field('town','Woonplaats','address-level2',manualMode?90:60)}
+         ${manualMode?'</div>':''}
+         ${field('preference','Voorkeursdag (optioneel)','off',manualMode?100:60,'Bijvoorbeeld komende zaterdag',true)}
        </form>
-       <p class="vo-note">Controleer straks je aanvraag en verstuur die zelf per e-mail.</p>`,
+       <p class="vo-note">${manualMode?'Je volledige adres vragen we pas na bevestiging per e-mail.':'Controleer straks je aanvraag en verstuur die zelf per e-mail.'}</p>`,
       `<button type="submit" class="vo-primary" form="vo-address">Controleer je aanvraag${icon('arrow')}</button>`,'cart')
   }
   function draft() {
@@ -216,10 +223,7 @@
     ].join('\r\n').replace(/\u00a0/g,' ')
   }
   function reviewScreen() {
-    const body = draft()
-    const href = 'mailto:'+recipient+'?subject='+encodeURIComponent('Aanvraag BBQ-box | rookgoed.')+'&body='+encodeURIComponent(body.toWellFormed?.() ?? body)
-    return frame('Laatste check','03 / 03 &nbsp; · &nbsp; Per e-mail',
-      `<div class="rg-ticket">
+    const ticket=`<div class="rg-ticket">
          <div class="rg-ticket-head"><h3>Je gerechten</h3>${button('cart','Wijzig','link','aria-label="Wijzig gerechten"')}</div>
          ${ticketLines(lines())}
          <div class="rg-costs">
@@ -227,10 +231,17 @@
            <p>Exclusief gekoelde bezorging</p>
          </div>
          <div class="rg-ticket-head"><h3>Bezorging</h3>${button('checkout','Wijzig','link','aria-label="Wijzig bezorging"')}</div>
-         <p>${escape(details.guest)}<br>${escape(details.postcode)} ${escape(details.town)}</p>
+         <p>${escape(details.guest)}${manualMode?'<br>'+escape(details.email):''}<br>${escape(details.postcode)} ${escape(details.town)}</p>
          ${details.preference ? '<p class="rg-date">Voorkeur voor '+escape(details.preference)+'</p>' : ''}
-       </div>
-       <p class="vo-note">Verstuur de ingevulde aanvraag in je mailprogramma. We bevestigen de beschikbaarheid, het bezorgmoment en de prijs inclusief bezorging. Daarna spreken we af hoe je betaalt.</p>
+       </div>`
+    if(manualMode)return frame('Laatste check','03 / 03 &nbsp; · &nbsp; Je aanvraag',
+      ticket+'<p class="vo-note">De keuken controleert de beschikbaarheid. Je ontvangt de bezorgdag, bezorgkosten en betaalinstructies per e-mail.</p>',
+      `<p class="rg-hint">Deze aanvraag is vrijblijvend. Je betaalt nu niets.</p>
+       ${primary('request','Vraag mijn box aan')}`,'checkout')
+    const body = draft()
+    const href = 'mailto:'+recipient+'?subject='+encodeURIComponent('Aanvraag BBQ-box | rookgoed.')+'&body='+encodeURIComponent(body.toWellFormed?.() ?? body)
+    return frame('Laatste check','03 / 03 &nbsp; · &nbsp; Per e-mail',
+      ticket+`<p class="vo-note">Verstuur de ingevulde aanvraag in je mailprogramma. We bevestigen de beschikbaarheid, het bezorgmoment en de prijs inclusief bezorging. Daarna spreken we af hoe je betaalt.</p>
        <div class="vo-copyblock"><p>Geen mailprogramma? Kopieer de aanvraag en mail die naar <strong>${recipient}</strong>.</p>
        ${button('copy',icon('copy')+'Kopieer aanvraag','more')}
        <p role="status" id="vo-status"></p>
@@ -241,11 +252,13 @@
   function open(next='cart',focusSelector='',same=false,source) {
     panel ??= createPanel(drawer)
     const panels = {cart:basketScreen,delivery:deliveryScreen,heating:heatingScreen,
-      ...(requestMode ? checkout?.screens : {checkout:checkoutScreen,review:reviewScreen})}
+      ...(requestMode ? checkout?.screens : {checkout:checkoutScreen,review:reviewScreen}), ...manual?.screens}
     if (!Object.hasOwn(panels,next)) next='cart'
-    if (!checkout && next==='review'&&(!details.guest||!details.postcode||!details.town)) next='checkout'
+    if (!checkout && next==='review'&&(!details.guest||!details.postcode||!details.town||(manualMode&&!details.email))) next='checkout'
+    if (manualMode&&!manual&&['checkout','review'].includes(next)) next='cart'
     if (['review','checkout'].includes(next)&&!count()) next='cart'
     if (checkout) next=checkout.route(next)
+    if (manual) next=manual.route(next)
     if (next!=='cart'||!same) removed=null
     const pos = same ? drawer.querySelector('.vo-main')?.scrollTop || 0 : 0
     view=next
@@ -253,6 +266,7 @@
     drawer.classList.toggle('packing',next==='cart'&&!same)
     panel.show(source,same)
     checkout?.mounted(view)
+    manual?.mounted(view)
     drawer.querySelector('.vo-main').scrollTop=pos
     const focus=focusSelector && drawer.querySelector(focusSelector)
     ;(focus || drawer.querySelector('#vo-title')).focus({preventScroll:true})
@@ -273,9 +287,11 @@
     }
   }
   const validCode = value => /^[1-9][0-9]{3}[A-Z]{2}$/.test(value.toUpperCase().replace(/\s/g,''))
+  const validEmail = el => !el.validity.typeMismatch && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim())
   drawer.addEventListener('input', ({target}) => {
     if (checkout) return
     if (!target.matches('#vo-address input[aria-invalid=true]')) return
+    if (target.name==='email'&&!validEmail(target)) return
     if (target.name==='postcode' ? !validCode(target.value) : !target.value.trim()) return
     target.setAttribute('aria-invalid','false')
     drawer.querySelector('#vo-'+target.name+'-error').textContent=''
@@ -288,6 +304,7 @@
     const code=details.postcode.toUpperCase().replace(/\s/g,'')
     const invalid={
       guest: !details.guest && 'Vul je naam in.',
+      ...(manualMode?{email: !validEmail(event.target.elements.email) && 'Vul een geldig e-mailadres in.'}:{}),
       postcode: !validCode(code) && 'Gebruik vier cijfers en twee letters, zoals 1234 AB.',
       town: !details.town && 'Vul je woonplaats in.'
     }
@@ -328,6 +345,7 @@
     removed=null
     details={}
     checkout?.reset()
+    manual?.reset()
     panel.sheet.replaceChildren()
     signal('closed')
   })
@@ -352,6 +370,7 @@
       return
     }
     if (checkout && checkout.handle(cmd)) return
+    if (manual && manual.handle(cmd,details)) return
     if (['plus','minus','trash'].includes(cmd)) {
       const next=cmd==='trash' ? 0 : quantities[id]+(cmd==='plus'?1:-1)
       const ids=Object.keys(quantities), index=ids.indexOf(id)
@@ -370,7 +389,7 @@
   })
   function updateOpenCart(message) {
     if (drawer.open && ['cart','checkout','review'].includes(view)) {
-      if (drawer.classList.contains('closing') || checkout?.submitting()) return
+      if (drawer.classList.contains('closing') || checkout?.submitting() || manual?.pending()) return
       remember()
       open('cart')
       if (message) {
@@ -392,6 +411,7 @@
     updateOpenCart('Je box is in een ander venster gewijzigd. Controleer je gerechten.')
   })
   const checkout=commerce && window.createCheckout?.({commerce,drawer,open,frame,icon,button,escape,money,lines,total,ticketLines})
+  const manual=manualMode ? window.createManualOrder?.({drawer,open,frame,button,primary,escape,money,lines,cart,replaceIf,product,ticketLines,recipient}) : null
   if (checkout) window.addEventListener('rookcommerce',()=>{
     if (view!=='cart'||!drawer.open||drawer.classList.contains('closing')||offers()===shownOffers) return
     const active=document.activeElement?.dataset

@@ -118,6 +118,11 @@
     return ()=>target?.focus({preventScroll:true});
   }});
   const story=createStory({products,icon,openProduct,add,goMenu,brand,tasting});
+  if(window.rookCheckoutMode==='manual'){
+    $('[data-faq=order]').textContent='Stel je box samen en vul je gegevens in. Kies ‘Vraag mijn box aan’ en bewaar je aanvraagnummer. De keuken controleert de beschikbaarheid. Daarna krijg je per e-mail het totaal inclusief bezorgkosten en de betaalinstructies. Je betaalt niets bij je aanvraag.';
+    $('[data-faq=delivery]').textContent='Met je postcode en woonplaats kijken we of we bij je bezorgen. Je kunt een voorkeursdag doorgeven. We stemmen de bezorgdag en kosten per e-mail met je af. Na bevestiging vragen we je volledige adres.';
+    $('[data-faq=support]').textContent='Gaat je vraag over een bestaande aanvraag? Vermeld dan ook je aanvraagnummer.';
+  }
   if(window.rookCheckoutMode==='request'){
     $('[data-faq=order]').textContent='Stel je box samen, vul je adres in en kies een voorkeursdag. Controleer het totaal en vraag je box aan. Je ziet meteen je aanvraagnummer. In deze testomgeving betaal je niets en wordt er niets bezorgd.';
     $('[data-faq=delivery]').textContent='Vul je postcode in bij Bezorging. Je ziet het testtarief en de mogelijke bezorgdagen voordat je de aanvraag verstuurt. De gekozen dag is een voorkeur.';

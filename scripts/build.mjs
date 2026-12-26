@@ -18,7 +18,16 @@ await cp(source, output, {
 if (['request','pay'].includes(process.env.ROOK_CHECKOUT) && process.env.VERCEL_ENV !== 'production') {
   await writeFile(new URL('../dist/checkout-mode.js', import.meta.url), "window.rookCheckoutMode = '"+process.env.ROOK_CHECKOUT+"'\n")
 } else {
-  // Klanten gebruiken de aanvraag per e-mail totdat online betalen apart is vrijgegeven.
+  // De winkel kan een onbetaalde aanvraag indienen. Online betalen blijft hier uit.
+  if (process.env.ROOK_CHECKOUT === 'manual' && (process.env.ROOK_DATABASE_URL || process.env.ROOK_POSTGRES_URL)) {
+    if (process.env.VERCEL_ENV === 'production') {
+      const { configured } = await import('../lib/config.mjs')
+      if (!configured()) throw new Error('Controleer de keuken- en sessieconfiguratie.')
+      const { execFileSync } = await import('node:child_process')
+      execFileSync(process.execPath, ['scripts/migrate-orders.cjs'], {stdio:'inherit'})
+    }
+    await writeFile(new URL('../dist/checkout-mode.js', import.meta.url), "window.rookCheckoutMode = 'manual'\n")
+  }
   // Laat de testclients ook bij een hergebruikte buildmap nooit in de publieke versie staan.
   const page = new URL('../dist/index.html', import.meta.url)
   const html = await readFile(page, 'utf8')

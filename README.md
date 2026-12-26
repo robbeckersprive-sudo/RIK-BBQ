@@ -2,7 +2,7 @@
 
 [Winkel](https://rik-bbq.vercel.app/) · [Box samenstellen](https://rik-bbq.vercel.app/bestellen) · [Filmstudio](https://rik-bbq.vercel.app/studio) · [Montagehandleiding](film/LEESMIJ.md)
 
-De winkel combineert tien gerechten, een scrollverhaal in zes hoofdstukken en een aanvraag per e-mail. De winkel kiest één doorlopende film voor de schermverhouding. Bij verminderde beweging, databesparing of een videofout blijven de gerechten via productfoto’s bereikbaar. De filmstudio hoort bij dezelfde Vercel-app. Winkelbezoekers kunnen geen renders starten.
+De winkel combineert tien gerechten, een scrollverhaal in zes hoofdstukken en een online aanvraag met bevestiging per e-mail. De winkel kiest één doorlopende film voor de schermverhouding. Bij verminderde beweging, databesparing of een videofout blijven de gerechten via productfoto’s bereikbaar. De filmstudio hoort bij dezelfde Vercel-app. Winkelbezoekers kunnen geen renders starten.
 
 ## Scrollspeler
 
@@ -89,7 +89,13 @@ npm start
 
 ## Bestelaanvragen
 
-De klant controleert de inhoud van de box, opent een vooringevulde e-mail en verstuurt die zelf. Ook kopiëren is mogelijk. De shop int geen betaling en bevestigt geen bezorgmoment. Controleer het bedrag, de porties, de beschikbaarheid, de allergenen en de bezorgkosten voordat je een aanvraag bevestigt.
+Op [Bestellen](https://www.rookgoed.nl/bestellen) verstuurt de klant de aanvraag direct naar de Medusa Order Module. Een RG-nummer betekent dat de aanvraag is opgeslagen. De klant betaalt niets bij het aanvragen. De server berekent het subtotaal met de prijzen uit de catalogus. Beschikbaarheid, volledig adres, bezorgdag, bezorgkosten en betaling volgen per e-mail.
+
+1. Open [Keuken](https://www.rookgoed.nl/keuken) met de studiocode en kies **Verversen** voor de laatste aanvragen. De lijst bevat de 200 meest recente aanvragen. Er gaat geen automatische e-mail uit.
+2. Controleer porties, beschikbaarheid, allergenen en bezorging. Open het mailconcept en vul alle velden tussen blokhaken in. Controleer het totaal en verstuur vanuit je eigen mailprogramma.
+3. Werk de status in de keuken bij. Een wijziging van de werkstatus int geen betaling en verstuurt geen bericht.
+
+In productie gebruikt `ROOK_CHECKOUT=manual` de eigen Supabase-verbinding `ROOK_POSTGRES_URL` op Vercel. Gebruik hiervoor uitsluitend de afzonderlijke orderdatabase. De productiebuild installeert de migraties, beperkt tabeltoegang en controleert de ordermodule. Upstash beheert sessies en verzoeklimieten. De Studio en Keuken hebben gescheiden sessies. Houd de geheime instellingen uitsluitend op de server. Mollie en de lokale betaalproeven blijven uitgeschakeld. Zonder de online configuratie gebruikt een nieuwe build het oude e-mailformulier. Voor lokaal gebruik van de module is `ROOK_DATABASE_URL` een afzonderlijke PostgreSQL-database en initialiseert `node scripts/migrate-orders.cjs` het schema.
 
 ## Identiteit
 

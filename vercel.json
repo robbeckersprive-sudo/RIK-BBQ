@@ -4,6 +4,16 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
+    "api/orders.mjs": {
+      "maxDuration": 60,
+      "regions": ["fra1"],
+      "includeFiles": "{node_modules/@medusajs/order/dist/**/*.js,public/catalog.js}"
+    },
+    "api/keuken.mjs": {
+      "maxDuration": 60,
+      "regions": ["fra1"],
+      "includeFiles": "{node_modules/@medusajs/order/dist/**/*.js,public/catalog.js}"
+    },
     "api/studio.mjs": {
       "maxDuration": 120,
       "includeFiles": "{film/prompts/**/*.txt,public/assets/brisket*.webp,node_modules/@ffmpeg-installer/linux-x64/ffmpeg}"
@@ -13,6 +23,10 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/keuken",
+      "destination": "/keuken/index.html"
+    },
     {
       "source": "/bestellen",
       "destination": "/index.html"
@@ -31,6 +45,13 @@
     }
   ],
   "headers": [
+    {
+      "source": "/keuken(.*)",
+      "headers": [
+        {"key":"X-Robots-Tag","value":"noindex, nofollow, noarchive"},
+        {"key":"Cache-Control","value":"private, no-store"}
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

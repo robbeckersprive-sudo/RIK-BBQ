@@ -7,12 +7,15 @@
     "node": "22.x"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/*.test.mjs\" commerce/checks/test-connect.cjs",
     "build": "node scripts/build.mjs",
     "start": "node scripts/local.mjs"
   },
   "dependencies": {
+    "@medusajs/framework": "2.25.5",
+    "@medusajs/order": "2.25.5",
     "@modelcontextprotocol/sdk": "1.32.3",
+    "pg": "8.16.3",
     "sharp": "0.35.6"
   },
   "optionalDependencies": {
