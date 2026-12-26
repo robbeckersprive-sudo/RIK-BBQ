@@ -26,23 +26,8 @@ window.createNavigation=function({narrow,reduced,brand,tasting,prepare}){
 
   function build(){
     // Relatieve coördinaten houden ook na schermrotatie het kruisje in het midden.
-    const origin=' at calc(100% - var(--edge) - 15px) calc(var(--hdr) / 2))';
-    const track=(node,frames)=>tracks.push(node.animate(frames,{duration,fill:'both'}));
-    function sweep(node,offset,end){
-      const closed='circle(0%'+origin, open='circle(145%'+origin;
-      track(node,[
-        {clipPath:closed,offset:0},
-        {clipPath:closed,offset,easing:'cubic-bezier(.36,.03,.19,1)'},
-        {clipPath:open,offset:end},{clipPath:open}
-      ]);
-    }
-    sweep(nav,0,.68);
-    sweep(sheet,.008,.688);
-    function rise(node,start,end){
-      const from={opacity:0,transform:'translateY(25px)'};
-      const to={opacity:1,transform:'translateY(0)'};
-      track(node,[from,{...from,offset:start,easing:'cubic-bezier(.16,.76,.26,1)'},{...to,offset:end},to]);
-    }
+    const origin='calc(100% - var(--edge) - 15px) calc(var(--hdr) / 2)';
+    const {track,rise}=createReveal(nav,sheet,origin,duration,tracks);
     routes.forEach((link,i)=>rise(link,.14+i*.072,.63+i*.072));
     rise(dish.querySelector('.navCaption'),.47,1);
     rise(dish.querySelector('.navAction'),.51,1);

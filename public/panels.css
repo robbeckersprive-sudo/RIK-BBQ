@@ -1,0 +1,27 @@
+/* Het menu en het dialoogvenster delen de schaduw. Zo blijft de pagina
+   gedimd bij de overgang van de navigatie naar een gerecht of de box. */
+html.panelGutter{scrollbar-gutter:stable}
+body::after{
+  content:"";position:fixed;inset:0;z-index:64;background:#0b0907c2;
+  pointer-events:none;opacity:0;visibility:hidden;
+  transition:opacity .29s ease,visibility .29s
+}
+body.navToPanel::after,
+body:has(dialog[open]:not(.closing),dialog.passing)::after{opacity:1;visibility:visible}
+body:has(dialog[open]:not(.closing))::after{transition-duration:.21s}
+dialog::backdrop{background:transparent}
+#product.sweeping,dialog.vo.sweeping{background:var(--orange)}
+dialog.closing .panelSheet{pointer-events:none}
+#product .xBtn,.vo .vo-top [data-vo=close]{
+  color:var(--ink);background:var(--orange);border:0;
+  box-shadow:0 2px 14px #15131026;
+  transition:background .18s,scale .2s
+}
+#product .xBtn .icon,.vo-top [data-vo=close] svg{width:24px;height:24px;stroke-width:1.9}
+#product .xBtn:focus-visible,.vo .vo-top [data-vo=close]:focus-visible{
+  outline:2px solid var(--cream);outline-offset:3px
+}
+@media(hover:hover){
+  #product .xBtn:hover,.vo .vo-top [data-vo=close]:hover{background:#ff825f;scale:1.06}
+}
+#product .xBtn:active,.vo .vo-top [data-vo=close]:active{scale:.93}

@@ -39,7 +39,7 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand, 
   function init() {
     el.hidden=false;
     tasting.rail(chapters,idx=>{
-      if(stop===idx&&targetChapter===null&&!copy.inert&&Math.abs(position-keyframes[idx].at)<.12)openProduct(keyframes[idx].id);
+      if(stop===idx&&targetChapter===null&&!copy.inert&&Math.abs(position-keyframes[idx].at)<.12)openProduct(keyframes[idx].id,stops.children[idx]);
       else jump(idx);
     });
     progress.className='scrollProgress';
@@ -54,7 +54,7 @@ window.createStory = function({products, icon, openProduct, add, goMenu, brand, 
     function release(){penDown=false;setTimeout(()=>{if(!penDown)held=null},100)}
     document.addEventListener('pointerup',release);
     document.addEventListener('pointercancel',release);
-    q('.dishLabel').onclick=()=>openProduct(keyframes[held??stop].id);
+    q('.dishLabel').onclick=e=>openProduct(keyframes[held??stop].id,e.currentTarget);
     q('.spotAdd').onclick=e=>add(keyframes[held??stop].id,1,e.currentTarget);
     window.addEventListener('resize',()=>{if(innerWidth!==width||!touch.matches) measure()});
     reduced.addEventListener('change',reset);

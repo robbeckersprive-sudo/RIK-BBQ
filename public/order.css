@@ -1,5 +1,4 @@
 /* Cart and mail request share one focus-trapped, scrollable drawer. */
-html:has(dialog.vo[open]) { overflow:hidden }
 dialog.vo {
   --vo-line:#fff1db36;
   --vo-soft:#d4cbbe;
@@ -21,7 +20,6 @@ dialog.vo {
   overflow:hidden;
   overscroll-behavior:contain;
   border:none;
-  background:var(--vo-ink);
   color:var(--vo-paper);
   box-shadow:-16px 0 48px #0005;
   font:450 16px/1.41 var(--body,DM,sans-serif);
@@ -30,14 +28,7 @@ dialog.vo {
   text-align:left;
 }
 dialog.vo:not([open]) { display:none }
-dialog.vo[open] { display:flex; flex-direction:column }
-dialog.vo::backdrop { background:#0b0907b8 }
-@media(prefers-reduced-motion:no-preference) {
-  dialog.vo[open] { animation:vo-arrive .31s cubic-bezier(.15,.83,.3,1) }
-  dialog.vo[open]::backdrop { animation:vo-in .18s ease }
-  @keyframes vo-arrive { from { transform:translateX(100%) } }
-  @keyframes vo-in { from { opacity:0 } }
-}
+dialog.vo .panelSheet { height:100%; display:flex; flex-direction:column; background:var(--vo-ink) }
 .vo :where(h2,h3,p,form,ul,li) { margin:0; padding:0; list-style:none; color:inherit; min-width:0 }
 .vo :where(button,input,textarea) { font:inherit; color:inherit; letter-spacing:inherit }
 .vo :where(button,a,input,textarea):focus-visible { outline:2px solid #ff936f; outline-offset:3px }

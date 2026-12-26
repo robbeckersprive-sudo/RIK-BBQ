@@ -188,9 +188,7 @@ footer .btn{width:max-content;margin-top:36px}
 .toast.show{visibility:visible;opacity:1;transform:translate(-50%,0)}
 .toast button{color:var(--orange);font-weight:700}
 #product{margin:auto;position:fixed;overflow:auto;max-height:92svh;overscroll-behavior:contain;width:min(540px,94vw);padding:0;border:0;background:#fff4df;color:var(--ink);border-radius:10px}
-#product::backdrop{background:#050402bb}
 #product .xBtn{position:absolute;top:16px;right:16px;background:var(--ink);color:var(--cream);width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
-.detailPhoto{height:clamp(136px,26svh,280px)}
 .detailContent{padding:clamp(20px,2.3vw,35px)}
 .detailContent h2{font-size:clamp(38px,4vw,55px);margin-bottom:10px}
 .detailContent>p{margin:8px 0 12px}

@@ -254,9 +254,12 @@ body.menuRoute #bestellen {
   color: var(--ink);
   --rule: #15131036;
 }
-#product::backdrop { background: #0f0b09cc; }
-#product[open] {
+#product[open] { overflow:hidden; }
+#product .panelSheet {
   display: grid;
+  background: var(--cream);
+  max-height:inherit;
+  height:inherit;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
@@ -272,7 +275,7 @@ body.menuRoute #bestellen {
   background: #151310ea;
 }
 #product .xBtn:hover { background: var(--ink); }
-.detailPhoto { flex: none; height: clamp(108px,25svh,276px); }
+.detailMedia { height: clamp(108px,25svh,276px); overflow:hidden; background:var(--ink); }
 .detailContent {
   overflow-y: auto;
   scrollbar-width: thin;
@@ -452,7 +455,7 @@ body.menuRoute #bestellen {
   .dishPrice b::after { margin-left: 5px; }
 }
 @media (max-height:640px) {
-  .detailPhoto { height: 20svh; }
+  .detailMedia { height: 20svh; }
   .detailContent { padding-block: 17px; }
   .detailContent > p { font-size: 15px; }
   .detailContent .deliveryLine { font-size: 13px; }
@@ -460,8 +463,9 @@ body.menuRoute #bestellen {
   #product .btn { min-height: 46px; padding-block: 10px; }
 }
 @media (max-height:510px) and (min-width:560px) {
-  #product[open] { grid-template-columns: 35% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; width: min(840px,95vw); height: 92dvh; }
+  #product[open] { width: min(840px,95vw); height: 92dvh; }
+  #product .panelSheet { grid-template-columns: 35% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   #product .xBtn { left: 14px; right: auto; }
-  .detailPhoto { grid-row: 1 / 3; width: 100%; height: 100%; min-height: 0; }
+  .detailMedia { grid-row: 1 / 3; width: 100%; height: 100%; min-height: 0; }
   #product h2 { font-size: 34px; }
 }

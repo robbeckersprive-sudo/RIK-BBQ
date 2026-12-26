@@ -8,6 +8,7 @@
   let filter='all', guests=2, menuMode=false;
   const groups={meat:'01 / Grote stukken',pulled:'02 / Geplukt',ribs:'03 / Spareribs',side:'04 / Bijgerechten'};
   const brand=window.createIdentity(document.getElementById('brandMark'));
+  const productPanel=createPanel(dialog);
   const portions=createPortions(dialog,icon);
   const tasting=createTasting(icon);
   const feast=createFeast({icon,brand,tasting});
@@ -18,17 +19,20 @@
     const before=order.cart()[id]||0, after=before+qty;
     const rect=source?.getBoundingClientRect();
     if(order.set(id,after)){
-      if(dialog.open) dialog.close();
-      if(qty>0)brand.add();
-      tasting.receipt(p,before,after,rect);
+      const confirm=()=>{
+        if(qty>0)brand.add();
+        tasting.receipt(p,before,after,rect);
+      };
+      if(dialog.open)productPanel.close(confirm);
+      else confirm();
     }else if(dialog.open) $('.stockNotice').textContent='Dit aantal past niet meer in je box.';
     else tasting.limit(p);
   }
-  function openProduct(id){
+  function openProduct(id,source){
     tasting.dismiss();
     const p=find(id);
-    dialog.innerHTML='<button autofocus aria-label="Sluiten" class="xBtn" data-close>'+icon('x')+'</button>'+
-      '<img class="detailPhoto" alt="'+p.name+', serveerimpressie" src="'+p.image+'">'+
+    productPanel.sheet.innerHTML='<button autofocus aria-label="Sluiten" class="xBtn" data-close>'+icon('x')+'</button>'+
+      '<div class="detailMedia"><img class="detailPhoto" alt="'+p.name+', serveerimpressie" src="'+p.image+'"></div>'+
       '<div class="detailContent"><div class="detailBrand" data-detail-brand></div><h2 id="dishName">'+p.name+'<i class="ember-end" aria-hidden="true"></i></h2><p>'+p.description+'</p>'+
       '<p><b>'+p.weight+' g · '+money(p.price)+'</b> per portie</p>'+
       '<p class="deliveryLine">Gegaard · Gekoeld bezorgd · Thuis opwarmen</p>'+
@@ -39,14 +43,10 @@
       '<div class="detailActions"></div>';
     dialog.setAttribute('aria-labelledby','dishName');
     portions.open(p);
-    if(!dialog.open)dialog.showModal();
+    productPanel.show(source);
     brand.detail(id);
     dialog.scrollTop=0;dialog.querySelector('.xBtn').focus({preventScroll:true});
   }
-  dialog.addEventListener('click',e=>{
-    const r=dialog.getBoundingClientRect();
-    if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
-  });
   function renderMenu(){
     $$('#bestellen [data-filter]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.filter===filter));
     $('#dishes').innerHTML=products.filter(p=>filter==='all'||p.group===filter).map(p=>'<article class="dishCard">'+
@@ -144,7 +144,8 @@
   window.addEventListener('cartchange',()=>{tasting.dismiss();renderBox()});
   window.addEventListener('popstate',e=>{
     navigation.reset();
-    for(const modal of $$('dialog[open]'))modal.close();
+    productPanel.reset();
+    order.reset();
     route(!!e.state?.menu,e.state?.y||0);
     if(!menuMode&&scrollY<shop.offsetTop) $('.brand').focus({preventScroll:true});
   });
@@ -158,15 +159,16 @@
     if(!a)return;
     const d=a.dataset;
     if(d.panel){
-      if(dialog.open)dialog.close();
-      if(toast.contains(a))$('.cartOpen').focus({preventScroll:true});
-      tasting.dismiss();order.open(d.panel)
+      const source=dialog.contains(a)?$('.cartOpen'):a;
+      tasting.dismiss();
+      if(dialog.open)productPanel.close(()=>order.open(d.panel,source),true);
+      else order.open(d.panel,source);
     }
     else if('undo' in d)tasting.undo();
     else if(d.adjust)add(d.id,Number(d.adjust),a);
     else if(d.add)add(d.add,dialog.contains(a)?portions.quantity():1,a);
-    else if(d.detail)openProduct(d.detail);
-    else if('close' in d) dialog.close();
+    else if(d.detail)openProduct(d.detail,a);
+    else if('close' in d)productPanel.close();
     else if(d.people){guests=Math.max(1,Math.min(30,guests+Number(d.people)));renderBox()}
     else if(d.qty)add(d.item,Number(d.qty),a)
     else if(d.filter){filter=d.filter;renderMenu();dock()}

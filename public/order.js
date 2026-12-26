@@ -12,6 +12,7 @@
   drawer.className = 'vo'
   drawer.setAttribute('aria-labelledby', 'vo-title')
   document.body.append(drawer)
+  let panel
   const paths = {
     plus:'M12 5v14M5 12h14', minus:'M5 12h14', close:'M5 5l14 14M19 5L5 19',
     back:'M20 12H4M11 5l-7 7 7 7', arrow:'M4 12h16M13 5l7 7-7 7',
@@ -40,7 +41,7 @@
     return next
   }
 
-  let quantities = {}, details = {}, view = '', lastFocus = null
+  let quantities = {}, details = {}, view = ''
   try { quantities = restore(localStorage.getItem(basketKey)) } catch { /* Private browsing. */ }
   const cart = () => ({ ...quantities })
   const count = () => Object.values(quantities).reduce((sum, qty) => sum + qty, 0)
@@ -201,18 +202,17 @@
       `<a class="vo-primary" href="${escape(href)}">Open je e-mail${icon('mail')}</a>`,'checkout')
   }
 
-  function open(next='cart',focusSelector='',same=false) {
+  function open(next='cart',focusSelector='',same=false,source) {
+    panel ??= createPanel(drawer)
     const panels = {cart:basketScreen,delivery:deliveryScreen,heating:heatingScreen,checkout:checkoutScreen,review:reviewScreen}
-    if (!drawer.open) lastFocus=document.activeElement?.closest('.toast') ?
-      document.querySelector('.cartOpen') : document.activeElement
     if (!Object.hasOwn(panels,next)) next='cart'
     if (next==='review'&&(!details.guest||!details.postcode||!details.town)) next='checkout'
     if (['review','checkout'].includes(next)&&!count()) next='cart'
     const pos = same ? drawer.querySelector('.vo-main')?.scrollTop || 0 : 0
     view=next
-    drawer.innerHTML=panels[view]()
-      drawer.classList.toggle('packing',next==='cart'&&!same)
-    if (!drawer.open) drawer.showModal()
+    panel.sheet.innerHTML=panels[view]()
+    drawer.classList.toggle('packing',next==='cart'&&!same)
+    panel.show(source,same)
     drawer.querySelector('.vo-main').scrollTop=pos
     const focus=focusSelector && drawer.querySelector(focusSelector)
     ;(focus || drawer.querySelector('#vo-title')).focus({preventScroll:true})
@@ -276,23 +276,18 @@
     if (drawer.open) return
     view=''
     details={}
-    drawer.replaceChildren()
-    if (lastFocus?.isConnected && document.activeElement===document.body) lastFocus.focus({preventScroll:true})
-    lastFocus=null
+    panel.sheet.replaceChildren()
     signal('closed')
   })
-  let startedOutside=false
-  drawer.addEventListener('pointerdown', e => { startedOutside=e.target===drawer && e.clientX<drawer.getBoundingClientRect().left })
   drawer.addEventListener('click', event => {
-    if (event.target===drawer && startedOutside) return drawer.close()
     const target=event.target.closest('[data-vo]')
     if (!target || target.disabled) return
     const {vo:cmd,id}=target.dataset
-    if (cmd==='close') return drawer.close()
+    if (cmd==='close') return panel.close()
     if (cmd==='menu') {
-      drawer.close()
+      // Bereid de menukaart achter de dimlaag voor, net als de mobiele navigatie.
       window.dispatchEvent(new Event('vpmenu'))
-      return
+      return panel.close(()=>document.querySelector('#shop-title').focus({preventScroll:true}))
     }
     if (cmd==='copy') return void copyDraft()
     if (['plus','minus','trash'].includes(cmd)) {
@@ -321,6 +316,6 @@
       error.focus()
     }
   })
-  window.order = { add, set, replaceIf, cart, count, total, open, postcode: () => '' }
+  window.order = { add, set, replaceIf, cart, count, total, open:(next,source)=>open(next,'',false,source), reset:()=>panel?.reset(), postcode: () => '' }
 })()
 

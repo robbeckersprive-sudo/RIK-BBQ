@@ -79,6 +79,7 @@ def check_size(browser, w, h):
     assert page.locator('.dishCard').count() == 4
     press('button[data-detail=mash].dishPhoto')
     page.wait_for_selector('#product[open]')
+    page.locator('#product.sweeping').wait_for(state='detached')
     capture(page, label+'-product')
     assert visible('#product [data-add]'), 'Toevoegen buiten beeld'
     press('#product summary')
@@ -86,10 +87,11 @@ def check_size(browser, w, h):
     press('#product [data-add]')
     page.wait_for_selector('.toast.show')
     press('.cartOpen')
-    page.wait_for_timeout(390)
+    page.locator('.vo.sweeping').wait_for(state='detached')
     capture(page, label+'-box')
     assert visible('.vo-counter [data-vo=plus]'), 'Aantal valt weg'
     press('[data-vo=close]')
+    page.locator('.vo[open]').wait_for(state='detached')
     if full:
         press('[data-filter=all]')
         for node in page.locator('.dishCard .plusBtn:not([data-add=mash])').all():

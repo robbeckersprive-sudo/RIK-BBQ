@@ -78,7 +78,7 @@ window.createPortions = function(dialog, icon) {
   });
   // Een tweede tabblad kan de beschikbare hoeveelheid intussen veranderen.
   window.addEventListener('cartchange', () => {
-    if (dialog.open) queueMicrotask(() => { if (dialog.open) update(); });
+    if (dialog.open) queueMicrotask(() => { if (dialog.open && !dialog.classList.contains('closing')) update(); });
   });
   return {open, quantity:() => selected};
 };

@@ -101,6 +101,7 @@ def check(browser, width, height):
     choose('button[data-panel=delivery]')
     expect(page.locator('.vo[open] #vo-title')).to_contain_text('Bezorging')
     page.locator('.vo-icon[data-vo=close]').click()
+    page.locator('.vo[open]').wait_for(state='detached')
     if mobile:
         expect(toggle).to_be_focused()
     # Firefox werkt scrollY bij na het herstellen van de layout bij het sluiten van een dialoog.
