@@ -93,3 +93,34 @@ test('Opslag behoudt domeinfouten en verbergt driverfouten, ook bij mislukte rol
   await assert.rejects(failed.db.transaction(tx=>tx.byId('id')),failure)
   assert.equal(failed.calls.at(-1).discard,true)
 })
+
+test('De sessiepool blijft gebonden aan de testrol en de aparte testdatabase',async()=>{
+  const {testConnection}=await import('../setup.mjs')
+  const {testParameters,testRef}=await import('../postgres.mjs')
+  const env={VERCEL_ENV:'production',VERCEL_PROJECT_ID:'prj_5os0issVF5uuEGOricPTUooYc9nU',ROOK_MOLLIE_TEST:'isolated-v1',
+    ROOK_MOLLIE_TEST_DB_PASSWORD:'d'.repeat(72)}
+  const connection=testConnection(env)
+  const cfg=testParameters(connection.host,connection.password)
+  assert.equal(cfg.user,'rookgoed_mollie_test.'+testRef)
+  assert.equal(cfg.database,'postgres')
+  assert.equal(cfg.port,5432)
+  assert.equal(cfg.ssl.rejectUnauthorized,true)
+  assert.equal(cfg.ssl.servername,'aws-0-eu-central-1.pooler.supabase.com')
+  assert.match(cfg.ssl.ca,/BEGIN CERTIFICATE/)
+  for(const host of ['localhost','aws-0-us-east-1.pooler.supabase.com',cfg.host+'.invalid'])
+    assert.throws(()=>testParameters(host,connection.password))
+  for(const opts of [{ROOK_MOLLIE_TEST_DB_PASSWORD:''},{ROOK_MOLLIE_TEST:'off'},{VERCEL_ENV:'preview'},
+    {VERCEL_PROJECT_ID:'elsewhere'},{RGSETUP_X:'unexpected'}])
+    assert.throws(()=>testConnection({...env,...opts}))
+  let marker
+  const mockDb=openDatabase(connection,class {
+    on(){}
+    async connect(){return {release(){},async query(sql){
+      if(sql.includes('identity_marker')) marker=sql
+      return {rows:[{verified:1}]}
+    }}}
+  })
+  await mockDb.transaction(async()=>true)
+  assert.ok(marker.includes(testRef))
+  assert.ok(marker.includes("current_database()='postgres'"))
+})

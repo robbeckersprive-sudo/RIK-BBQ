@@ -9,7 +9,7 @@ import {validateDatabase} from '../postgres.mjs'
 const items=[{id:'brisket',qty:1},{id:'mac',qty:1}]
 const env={VERCEL_ENV:'production',VERCEL_PROJECT_ID:'prj_5os0issVF5uuEGOricPTUooYc9nU',ROOK_CHECKOUT:'manual',
   ROOK_MOLLIE_TEST:'isolated-v1',MOLLIE_TEST_API_KEY:'test_'+'fixture'.repeat(4),
-  ROOK_MOLLIE_TEST_POSTGRES_URL:'postgresql://rookgoed_mollie_test:fixture@db.example.org/rookgoed_mollie_test'}
+  ROOK_MOLLIE_TEST_DB_PASSWORD:'e'.repeat(72)}
 const current=()=> '__Host-rgproef='+randomUUID()
 const request=()=>({items,fingerprint:quote(items).fingerprint,requestId:randomUUID()})
 function fixture(){
@@ -76,12 +76,17 @@ test('Host, omgeving, sessie, oorsprong en gescheiden configuratie worden afgedw
   assert.equal((await call('setup')).code,401)
   assert.equal((await call('start',request())).code,401)
   state.allowed=true
-  for(const patch of [{ROOK_MOLLIE_TEST:''},{MOLLIE_TEST_API_KEY:undefined},{MOLLIE_TEST_API_KEY:'live_'+'fixture'.repeat(4)},
-    {ROOK_MOLLIE_TEST_POSTGRES_URL:undefined,ROOK_POSTGRES_URL:env.ROOK_MOLLIE_TEST_POSTGRES_URL}]){
+  for(const patch of [{ROOK_MOLLIE_TEST:''},{RGSETUP_SUPABASE_PROJECT_REF:'unexpected'},{MOLLIE_TEST_API_KEY:'live_'+'fixture'.repeat(4)},
+    {ROOK_MOLLIE_TEST_DB_PASSWORD:undefined,ROOK_POSTGRES_URL:'unused'}]){
     const r=await call('setup',{}, {env:patch})
     assert.equal(r.code,503);assert.equal(r.data.code,'CONFIG')
   }
   assert.equal(state.connects,0)
+  const missing={env:{MOLLIE_TEST_API_KEY:undefined}}
+  assert.equal((await call('setup',{},missing)).data.code,'KEY_REQUIRED')
+  assert.equal((await call('start',request(),missing)).code,503)
+  assert.equal(state.posts.length,0)
+  assert.equal(state.connects,1)
   const result=await call('setup',{}, {headers:{cookie:''}})
   assert.equal(result.code,200)
   assert.match(result.headers['Set-Cookie'],/^__Host-rgproef=.+; Path=\/; HttpOnly; Secure; SameSite=Lax;/)

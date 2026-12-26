@@ -4,6 +4,7 @@ import {check,Problem,uuid} from '../checkout.mjs'
 import {hostedMollie,hostedOrigin} from '../provider.mjs'
 import {openDatabase} from './postgres.mjs'
 import {service} from './service.mjs'
+import {testConnection} from './setup.mjs'
 
 const project='prj_5os0issVF5uuEGOricPTUooYc9nU'
 const originHost=new URL(hostedOrigin).host
@@ -42,7 +43,7 @@ async function payload(req,isWebhook){
 }
 
 export function endpoint({env=process.env,authenticate=kitchenAccess,connect=openDatabase,fetchImpl}={}){
-  let instance
+  let instance, database
   return async function proef(req,res){
     res.setHeader('Cache-Control','private, no-store, max-age=0')
     res.setHeader('X-Robots-Tag','noindex, nofollow')
@@ -66,9 +67,15 @@ export function endpoint({env=process.env,authenticate=kitchenAccess,connect=ope
       const body=await payload(req,webhook)
       if(!instance){
         try {
-          if(env.ROOK_MOLLIE_TEST!=='isolated-v1') throw Error()
+          const config=testConnection(env)
+          if (!env.MOLLIE_TEST_API_KEY && name==='setup' && !webhook){
+            database??=connect(config)
+            await database.transaction(async()=>true)
+            return send(503,{code:'KEY_REQUIRED',error:'De aparte testdatabase is bereikbaar. Voeg de Mollie-testsleutel toe.'})
+          }
           const api=hostedMollie({testKey:env.MOLLIE_TEST_API_KEY,fetchImpl})
-          instance=service(connect(env.ROOK_MOLLIE_TEST_POSTGRES_URL),api)
+          database??=connect(config)
+          instance=service(database,api)
         } catch {
           return send(503,webhook?{}:{code:'CONFIG',error:'De afzonderlijke proef is nog niet ingericht.'})
         }

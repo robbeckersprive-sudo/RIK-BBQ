@@ -2,12 +2,9 @@ import {createHash} from 'node:crypto'
 import { cp, lstat, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
-// Uitsluitend eenmalige, afgeschermde initialisatie. Lever nooit een runtime
-// met de tijdelijke beheerverbinding op.
+// Voorkom dat een tijdelijke beheerverbinding ooit een runtime bereikt.
 if (Object.keys(process.env).some(k=>k.startsWith('RGSETUP_'))) {
-  const {initialize}=await import('../commerce/hosted/vercel/setup.mjs')
-  await initialize(process.env)
-  throw new Error('Publicatie geblokkeerd zolang de tijdelijke testdatabase-beheerverbinding bestaat.')
+  throw new Error('Verwijder eerst de tijdelijke testdatabase-beheerverbinding.')
 }
 
 const source = fileURLToPath(new URL('../public/', import.meta.url))
@@ -68,3 +65,18 @@ if (process.env.ROOK_CHECKOUT==='manual' && process.env.VERCEL_ENV==='production
   }
 }
 console.log('rookgoed. gebouwd in dist/ vanuit public/.')
+
+// Controleer alleen de afzonderlijke rol en testmarkering via een leesactie.
+// Een storing in de testdatabase mag de normale winkel nooit blokkeren.
+if (process.env.VERCEL_ENV==='production' && process.env.ROOK_MOLLIE_TEST==='isolated-v1'){
+  let db
+  try {
+    const {testConnection}=await import('../commerce/hosted/vercel/setup.mjs')
+    const {openDatabase}=await import('../commerce/hosted/vercel/postgres.mjs')
+    db=openDatabase(testConnection(process.env))
+    await db.transaction(async()=>true)
+    console.log('RGTEST-STATE CONNECTED')
+  }catch{
+    console.warn('RGTEST-STATE UNAVAILABLE')
+  }finally{if(db)await db.close().catch(()=>{})}
+}
