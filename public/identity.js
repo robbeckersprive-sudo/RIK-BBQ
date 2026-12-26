@@ -17,10 +17,11 @@ window.createIdentity = function(node) {
     const matrix=base.el.punt.getScreenCTM();
     if(!matrix)return {diameter:0,flameSpace:false,smokeSpace:false};
     const diameter=100*Math.hypot(matrix.a,matrix.b);
+    const geometry=Mark.emberGeometry(diameter);
     const center=new DOMPoint(50,50).matrixTransform(matrix), top=center.y-diameter/2;
     const obstacles=[...header.querySelectorAll('a:not(.brand),button')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
     const room=(height)=>{
-      const box={left:center.x,right:center.x+diameter*.75,top:top-diameter*height,bottom:top+diameter*.2};
+      const box={left:center.x-diameter*.25,right:center.x+geometry.rightExtent,top:top-height,bottom:top+diameter*.2};
       if(box.left<0||box.right>innerWidth||box.top<0||box.bottom>innerHeight)return false;
       for(let el=node.parentElement;el;el=el.parentElement){
         const style=getComputedStyle(el),rect=el.getBoundingClientRect();
@@ -29,7 +30,7 @@ window.createIdentity = function(node) {
       }
       return !obstacles.some(r=>box.left<r.right&&box.right>r.left&&box.top<r.bottom&&box.bottom>r.top);
     };
-    return {diameter,flameSpace:room(.5),smokeSpace:room(1.5)};
+    return {diameter,flameSpace:room(geometry.flameRise),smokeSpace:room(geometry.smokeRise)};
   }
   ember=window.createEmberMoment?.({host:node,measure:measureEmber,
     isBlocked:()=>!!base.frame||label.dataset.mark==='morph'||navOpen||document.body.classList.contains('navOpen')||!!document.querySelector('dialog[open]'),

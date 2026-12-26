@@ -6,6 +6,14 @@ let seq=0;
 const clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>{t=clamp(t);return t*t*(3-2*t)},take=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t;
 const effects={brisket:'char',beef:'char',pork:'fibres',chicken:'fibres',mac:'flow',mash:'flow',ribs:'glaze',beans:'glaze',tomahawk:'fire',corn:'fire'};
 const times={open:1300,home:880,scroll:1050,product:960,add:830,cart:480,checkout:360,done:840,menu:530};
+// Geef kleine kooltjes een leesbaar vlammetje; de logobasis houdt zijn bestaande maat.
+function emberGeometry(diameter){
+ const d=Math.max(1,Number(diameter)||1);
+ const flameScale=Math.max(1,Math.min(1.75,12/d));
+ const smokeScale=Math.max(1,Math.min(1.6,11/d));
+ return {flameScale,smokeScale,flameRise:(60*flameScale-10)*d/100,
+  smokeRise:(170*smokeScale-10)*d/100,rightExtent:(.2+.65*Math.max(flameScale,smokeScale))*d};
+}
 function svg(id,ember){
  const letters=paths.map(([x,d,k])=>'<path data-part="'+k+'" fill-rule="evenodd" transform="translate('+x+' 0)" d="'+d+'"/>');
  return '<svg viewBox="-1 -36 880 177" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block;width:100%;height:auto;overflow:visible"><defs>'+
@@ -24,10 +32,10 @@ function svg(id,ember){
  (ember?'<g data-part="ember-effects" aria-hidden="true" pointer-events="none">'+
  '<g clip-path="url(#'+id+'c)"><circle data-part="ember-core" cx="50" cy="50" r="51" fill="url(#'+id+'ec)" opacity="0"/>'+
  '<path data-part="ember-seam" d="M9 74 L44 43 L51 48 L92 24.5" fill="none" stroke="#ffb165" stroke-width="2" stroke-linecap="round" opacity="0"/></g>'+
- '<g data-part="ember-flame" opacity="0" style="transform-origin:66px 10px"><path d="M55 11 C43 4 44 -8 52 -20 C60 -32 60 -37 58 -45 C76 -32 68 -19 79 -11 C90 0 81 13 69 14Z" fill="url(#'+id+'ef)"/>'+
- '<path d="M62 9 C55 2 62 -8 67 -19 C67 -9 77 -4 73 5 C71 10 66 12 62 9Z" fill="#ffc17a" fill-opacity=".6"/></g>'+
- '<g data-part="ember-smoke" opacity="0" style="transform-origin:69px 10px"><path d="M69 10 C58 -8 91 -20 85 -40 C75 -62 74 -71 92 -91 C108 -108 109 -121 95 -135" fill="none" stroke="url(#'+id+'es)" stroke-width="6" stroke-linecap="round"/>'+
- '<path d="M70 7 C65 -7 88 -18 84 -36 C78 -57 76 -71 92 -90" fill="none" stroke="url(#'+id+'es)" stroke-width="2" stroke-linecap="round"/></g></g>':'')+
+ '<g data-part="ember-fire-size"><g data-part="ember-flame" opacity="0" style="transform-origin:66px 10px"><path d="M55 11 C43 4 44 -8 52 -20 C60 -32 60 -37 58 -45 C76 -32 68 -19 79 -11 C90 0 81 13 69 14Z" fill="url(#'+id+'ef)"/>'+
+ '<path d="M62 9 C55 2 62 -8 67 -19 C67 -9 77 -4 73 5 C71 10 66 12 62 9Z" fill="#ffc17a" fill-opacity=".6"/></g></g>'+
+ '<g data-part="ember-smoke-size"><g data-part="ember-smoke" opacity="0" style="transform-origin:69px 10px"><path d="M69 10 C58 -8 91 -20 85 -40 C75 -62 74 -71 92 -91 C108 -108 109 -121 95 -135" fill="none" stroke="url(#'+id+'es)" stroke-width="6" stroke-linecap="round"/>'+
+ '<path d="M70 7 C65 -7 88 -18 84 -36 C78 -57 76 -71 92 -90" fill="none" stroke="url(#'+id+'es)" stroke-width="2" stroke-linecap="round"/></g></g></g>':'')+
  '<g clip-path="url(#'+id+'c)"><g data-part="draad" fill="none" stroke="#ffe0a6" stroke-width="4" stroke-linecap="round"><path d="M-50 103 Q15 87 49 32 T175 -20 M-45 120 Q12 108 56 48 T164 -4 M-40 135 Q30 116 68 65 T170 15"/></g><path data-part="glans" d="M-37 124 L31 -16 L56 -16 L-14 123Z M-5 124 L63 -16 L68 -16 L1 124Z" fill="#ffdeb4"/></g>'+
  '<circle data-part="ring" cx="50" cy="50" r="63" stroke="var(--rg-ember,#ff542e)" fill="none" stroke-linecap="round" stroke-width="5" pathLength="100" transform="rotate(-90 50 50)"/>'+
  '<g data-part="vink"><circle fill="var(--rg-ember,#ff542e)" cx="50" cy="50" r="50"/><path data-part="check" fill="none" stroke="#151310" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" pathLength="1" d="M24 50 L43 68 77 32"/></g>'+
@@ -55,6 +63,11 @@ class RookgoedMark{
  ember(mode){
   this.stopEmber();
   if(this.quiet||!this.el['ember-core']||!this.el['ember-core'].animate)return;
+  const matrix=this.el.punt.getScreenCTM();
+  if(!matrix)return;
+  const geometry=emberGeometry(100*Math.hypot(matrix.a,matrix.b));
+  this.el['ember-fire-size'].setAttribute('transform','translate(66 10) scale('+geometry.flameScale+') translate(-66 -10)');
+  this.el['ember-smoke-size'].setAttribute('transform','translate(69 10) scale('+geometry.smokeScale+') translate(-69 -10)');
   this.host.dataset.ember=mode;
   const options={duration:4200,fill:'none',easing:'linear'};
   const animate=(part,frames)=>this.emberTracks.push(this.el['ember-'+part].animate(frames,options));
@@ -159,5 +172,6 @@ class RookgoedMark{
  }
 }
 RookgoedMark.durations=Object.freeze(times);
+RookgoedMark.emberGeometry=emberGeometry;
 global.RookgoedMark=RookgoedMark
 })(window);

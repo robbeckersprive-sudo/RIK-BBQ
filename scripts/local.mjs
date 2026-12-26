@@ -11,7 +11,7 @@ const types = {
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
   '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp',
   '.avif': 'image/avif', '.jpg': 'image/jpeg', '.png': 'image/png',
-  '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm'
+  '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm'
 }
 
 async function staticFile(req, res, name) {
