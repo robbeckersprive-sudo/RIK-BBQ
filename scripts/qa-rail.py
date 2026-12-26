@@ -67,6 +67,11 @@ def check(browser, width, height):
     check_box(0)
     press('.stage[data-item=pork] .mainCta')
     check_box(1)
+    # Wacht tot de nieuwe portieknoppen op hun plek staan. Anders kan Playwright
+    # bij het centreren van de plus de vastgezette film verder scrollen.
+    page.locator('.heroPick').evaluate("""async el => {
+        await Promise.allSettled(el.getAnimations().map(a=>a.finished))
+    }""")
     press('.copy [data-adjust="1"]')
     check_box(2)
     capture('porties')
