@@ -66,6 +66,7 @@ export function endpoint({env=process.env,authenticate=kitchenAccess,connect=ope
       }
       const body=await payload(req,webhook)
       if(!instance){
+        let reason='CONFIG'
         try {
           const config=testConnection(env)
           if (!env.MOLLIE_TEST_API_KEY && name==='setup' && !webhook){
@@ -73,11 +74,14 @@ export function endpoint({env=process.env,authenticate=kitchenAccess,connect=ope
             await database.transaction(async()=>true)
             return send(503,{code:'KEY_REQUIRED',error:'De aparte testdatabase is bereikbaar. Voeg de Mollie-testsleutel toe.'})
           }
+          reason='KEY_FORMAT'
           const api=hostedMollie({testKey:env.MOLLIE_TEST_API_KEY,fetchImpl})
+          reason='DATABASE'
           database??=connect(config)
           instance=service(database,api)
         } catch {
-          return send(503,webhook?{}:{code:'CONFIG',error:'De afzonderlijke proef is nog niet ingericht.'})
+          console.warn('RGTEST-INIT '+reason)
+          return send(503,webhook?{}:{code:reason,error:'De proef kon niet starten.'})
         }
       }
       if(webhook){
@@ -92,6 +96,7 @@ export function endpoint({env=process.env,authenticate=kitchenAccess,connect=ope
       return send(200,await instance.action(name,body,guest))
     } catch(error) {
       if(error instanceof Problem) return send(error.status,{error:error.message})
+      if(error?.code==='DENIED')return send(503,{code:'DENIED',error:'Geen toegang tot het Mollie-testprofiel.'})
       return send(503,{error:'De proef is tijdelijk niet bereikbaar. Controleer dezelfde poging opnieuw.'})
     }
   }

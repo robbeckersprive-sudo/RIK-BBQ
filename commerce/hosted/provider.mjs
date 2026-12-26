@@ -58,7 +58,9 @@ function normalize(raw, expected) {
 export const hostedOrigin = 'https://www.rookgoed.nl'
 export function createMollie(options) { return client(options, false) }
 export function hostedMollie({testKey,fetchImpl} = {}) {
-  return client({testKey,fetchImpl,callbackOrigin:hostedOrigin}, true)
+  // Het dashboard kan bij plakken een spatie of regeleinde meenemen.
+  const key=typeof testKey==='string'?testKey.trim():testKey
+  return client({testKey:key,fetchImpl,callbackOrigin:hostedOrigin}, true)
 }
 
 function client({testKey, callbackOrigin, fetchImpl = globalThis.fetch, signal} = {}, hosted) {

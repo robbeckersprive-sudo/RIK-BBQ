@@ -1,7 +1,6 @@
-import { createRequire } from 'node:module'
+import pg from 'pg'
 import { readFileSync } from 'node:fs'
 
-const require = createRequire(import.meta.url)
 const name = 'rookgoed_mollie_test'
 const orders = 'rookgoed_mollie_test.orders'
 const unavailable = () => new Error('Controleer de afzonderlijke testdatabase.')
@@ -91,7 +90,7 @@ export function openDatabase(value, Pool) {
   const params = parameters(value)
   let pool
   try {
-    Pool ??= require('pg').Pool
+    Pool ??= pg.Pool
     pool = new Pool(params)
     // Een fout op een ongebruikte verbinding mag geen driverdetails loggen.
     pool.on('error', () => {})

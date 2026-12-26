@@ -76,6 +76,12 @@ if (process.env.VERCEL_ENV==='production' && process.env.ROOK_MOLLIE_TEST==='iso
     db=openDatabase(testConnection(process.env))
     await db.transaction(async()=>true)
     console.log('RGTEST-STATE CONNECTED')
+    // De aangegeven volgorde is iDEAL, PayPal en creditcard. Beschikbaarheid
+    // op de betaalpagina en de webhook worden apart getest in de proefwinkel.
+    try {
+      const {inspectProvider}=await import('../commerce/hosted/vercel/diagnose.mjs')
+      console.log('RGTEST-PROVIDER '+await inspectProvider(process.env.MOLLIE_TEST_API_KEY))
+    } catch { console.warn('RGTEST-PROVIDER UNAVAILABLE') }
   }catch{
     console.warn('RGTEST-STATE UNAVAILABLE')
   }finally{if(db)await db.close().catch(()=>{})}

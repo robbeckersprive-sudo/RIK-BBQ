@@ -79,7 +79,7 @@ test('Host, omgeving, sessie, oorsprong en gescheiden configuratie worden afgedw
   for(const patch of [{ROOK_MOLLIE_TEST:''},{RGSETUP_SUPABASE_PROJECT_REF:'unexpected'},{MOLLIE_TEST_API_KEY:'live_'+'fixture'.repeat(4)},
     {ROOK_MOLLIE_TEST_DB_PASSWORD:undefined,ROOK_POSTGRES_URL:'unused'}]){
     const r=await call('setup',{}, {env:patch})
-    assert.equal(r.code,503);assert.equal(r.data.code,'CONFIG')
+    assert.equal(r.code,503);assert.equal(r.data.code,patch.MOLLIE_TEST_API_KEY?'KEY_FORMAT':'CONFIG')
   }
   assert.equal(state.connects,0)
   const missing={env:{MOLLIE_TEST_API_KEY:undefined}}
@@ -178,4 +178,21 @@ test('Een afwijkend bedrag kan nooit betaald opleveren',async()=>{
   assert.equal((await hook()).code,409)
   assert.equal(orders.get(id).state,'review')
   assert.equal((await call('new',{id})).code,409)
+})
+
+test('Profielcontrole leest alleen het profiel en de methoden en geeft nooit sleutels terug',async()=>{
+  const {inspectProvider}=await import('../diagnose.mjs')
+  const seen=[]
+  const transport=async(url,opt)=>{
+    seen.push([new URL(url).pathname,opt.method])
+    return Response.json(url.endsWith('/profiles/me')?{id:'pfl_mock'}:{_embedded:{methods:[{id:'ideal'},{id:'creditcard'},{id:'other'}]}})
+  }
+  assert.equal(await inspectProvider(undefined,transport),'KEY_REQUIRED')
+  assert.equal(await inspectProvider('live_'+'fixture'.repeat(4),transport),'KEY_FORMAT')
+  assert.equal(await inspectProvider('access_'+'fixture'.repeat(4),transport),'KEY_FORMAT')
+  assert.equal(seen.length,0)
+  assert.equal(await inspectProvider(' '+env.MOLLIE_TEST_API_KEY+'\n',transport),'ACCEPTED YES NO YES')
+  assert.deepEqual(seen,[['/v2/profiles/me','GET'],['/v2/methods','GET']])
+  assert.equal(await inspectProvider(env.MOLLIE_TEST_API_KEY,async()=>new Response('',{status:401})),'DENIED')
+  assert.equal(await inspectProvider(env.MOLLIE_TEST_API_KEY,async()=>{throw Error('private')}),'PROFILE_UNAVAILABLE')
 })

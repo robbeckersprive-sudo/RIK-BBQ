@@ -52,8 +52,13 @@
   function showIssue(error, startup = false) {
     const login = hosted && error?.status === 401
     const needsKey = hosted && error?.status === 503 && error.code === 'KEY_REQUIRED'
-    const config = hosted && error?.status === 503 && error.code === 'CONFIG'
-    if (!login && !config && !needsKey && !startup) return false
+    const problem = hosted && error?.status === 503 && ({
+      KEY_FORMAT:['Controleer de testsleutel','Gebruik in Vercel alleen de Test API key van je Mollie-profiel. Die begint met test_. Sla de wijziging op en kies Redeploy.'],
+      DENIED:['Mollie weigert toegang','Controleer of de Test API key in Vercel nog geldig is voor dit Mollie-profiel.'],
+      DATABASE:['Geen databaseverbinding','De testdatabase kon niet worden geopend. Probeer het later opnieuw.'],
+      CONFIG:['Proef nog niet ingericht','Controleer in Vercel de instellingen voor de Mollie-testomgeving en de aparte testdatabase. Je kunt de keuken gewoon blijven gebruiken.']
+    })[error.code]
+    if (!login && !problem && !needsKey && !startup) return false
     clearTimeout(timer)
     ++revision
     $('receipt').hidden = $('result').hidden = $('shop').hidden = true
@@ -61,11 +66,11 @@
     $('open-kitchen').hidden = !hosted
     $('reset-shop').hidden = hosted
     $('stage').textContent = login ? 'Testcheckout · Alleen voor het team' : 'Testcheckout'
-    $('page-title').textContent = login ? 'Log in via de keuken' : needsKey ? 'Testdatabase verbonden' : config ? 'Proef nog niet ingericht' : 'Even geen verbinding'
+    $('page-title').textContent = login ? 'Log in via de keuken' : needsKey ? 'Testdatabase verbonden' : problem ? problem[0] : 'Even geen verbinding'
     $('lead').textContent = login ?
       'Open de keuken in een nieuw tabblad en log in met je studiocode. Kom daarna hier terug en laad deze pagina opnieuw.' :
       needsKey ? 'Voeg in Vercel bij rik-bbq onder Production de Secret MOLLIE_TEST_API_KEY toe. Gebruik uitsluitend de testsleutel. Kies daarna Redeploy en laad deze pagina opnieuw.' :
-      config ? 'Controleer in Vercel de instellingen voor de Mollie-testomgeving en de aparte testdatabase. Je kunt de keuken gewoon blijven gebruiken.' :
+      problem ? problem[1] :
       'We kunnen je proef nog niet ophalen. Laad de pagina straks opnieuw in dezelfde browser. Een terugkeer naar deze pagina is geen betaalbewijs.'
     document.title = $('page-title').textContent + ' · rookgoed. test'
     document.querySelector('.skip').hidden = true
